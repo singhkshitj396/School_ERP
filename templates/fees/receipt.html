@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% block title %}Receipt {{ payment.receipt_no }}{% endblock %}
+{% block content %}
+<p class="no-print">
+  <button class="btn" type="button" onclick="window.print()">Print / Save as PDF</button>
+  <a class="btn" href="{{ back_url }}">Back</a>
+</p>
+<div class="card glass">
+  <h1 style="text-align:center">{{ invoice.school.display_name }}</h1>
+  <h2 style="text-align:center">Fee receipt{% if payment.is_void %} - VOID{% endif %}</h2>
+  <table>
+    <tr><th>Receipt no</th><td>{{ payment.receipt_no }}</td><th>Date</th><td>{{ payment.paid_on }}</td></tr>
+    <tr><th>Student</th><td>{{ student.full_name }}</td><th>Admission no</th><td>{{ student.admission_no }}</td></tr>
+    <tr><th>Invoice</th><td>{{ invoice.invoice_no }} ({{ invoice.title }})</td><th>Method</th><td>{{ payment.get_method_display }}</td></tr>
+    <tr><th>Reference</th><td>{{ payment.reference|default:"-" }}</td><th>Received by</th><td>{{ payment.received_by.username|default:"-" }}</td></tr>
+    <tr><th>Amount paid</th><td colspan="3"><strong>{{ payment.amount }}</strong></td></tr>
+  </table>
+  {% if payment.is_void %}<p>This payment was voided: {{ payment.void_reason }}</p>{% endif %}
+</div>
+{% endblock %}

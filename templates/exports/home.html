@@ -1,0 +1,52 @@
+{% extends "base.html" %}
+{% block title %}Export data{% endblock %}
+{% block content %}
+<h1>Export data</h1>
+<p class="muted">Files contain no salary, Aadhaar, PAN or bank numbers. Every export is recorded in the audit log. Treat downloaded files as confidential.</p>
+
+{% if can_students %}
+<form method="get" action="{% url 'exports:students' %}" class="card glass filters">
+  <strong>Students</strong>
+  <select name="session"><option value="">Current session</option>
+    {% for s in sessions %}<option value="{{ s.pk }}">{{ s.name }}</option>{% endfor %}</select>
+  <select name="cls"><option value="">All classes</option>
+    {% for c in classes %}<option value="{{ c.pk }}">{{ c.name }}</option>{% endfor %}</select>
+  <select name="status"><option value="">All statuses</option>
+    {% for v, l in student_statuses %}<option value="{{ v }}">{{ l }}</option>{% endfor %}</select>
+  {% if can_fees %}
+  <select name="fee"><option value="">Any fee status</option>
+    {% for v, l in fee_filters %}<option value="{{ v }}">{{ l }}</option>{% endfor %}</select>
+  {% endif %}
+  <select name="fmt"><option value="csv">CSV</option><option value="xlsx">Excel (.xlsx)</option></select>
+  <button class="btn primary" type="submit" style="width:auto">Download</button>
+  <p class="muted small" style="flex-basis:100%">The session applies to the class and fee filters and to the fee columns. People who left show their last known class, with the session it came from.</p>
+</form>
+{% endif %}
+
+{% if can_staff %}
+<form method="get" action="{% url 'exports:staff' %}" class="card glass filters">
+  <strong>Staff</strong>
+  <select name="status">
+    {% for v, l in staff_statuses %}<option value="{{ v }}">{{ l }}</option>{% endfor %}</select>
+  <select name="role"><option value="">All roles</option>
+    {% for r in roles %}<option value="{{ r.code }}">{{ r.name }}</option>{% endfor %}</select>
+  <select name="fmt"><option value="csv">CSV</option><option value="xlsx">Excel (.xlsx)</option></select>
+  <button class="btn primary" type="submit" style="width:auto">Download</button>
+  <p class="muted small" style="flex-basis:100%">Choose "Left / separated" for ex-employees.</p>
+</form>
+{% endif %}
+
+{% if can_results %}
+<form method="get" action="{% url 'exports:toppers' %}" class="card glass filters">
+  <strong>Toppers</strong>
+  <select name="exam" required><option value="">Choose exam</option>
+    {% for e in exams %}<option value="{{ e.pk }}">{{ e.name }} ({{ e.session.name }}){% if not e.is_published %} - not published{% endif %}</option>{% endfor %}</select>
+  <select name="cls"><option value="">All classes</option>
+    {% for c in classes %}<option value="{{ c.pk }}">{{ c.name }}</option>{% endfor %}</select>
+  <input type="number" name="top" value="10" min="1" max="100" style="width:90px" title="Top N per class">
+  <select name="fmt"><option value="csv">CSV</option><option value="xlsx">Excel (.xlsx)</option></select>
+  <button class="btn primary" type="submit" style="width:auto">Download</button>
+  <p class="muted small" style="flex-basis:100%">Only students with a final pass result are ranked. Equal percentages share a rank. Unpublished exams are included, so keep the file private until results are published.</p>
+</form>
+{% endif %}
+{% endblock %}

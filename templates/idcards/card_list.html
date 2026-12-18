@@ -1,0 +1,75 @@
+{% extends "base.html" %}
+{% block title %}ID cards{% endblock %}
+{% block content %}
+<h1>ID cards</h1>
+{% if can_manage %}<p><a class="btn" href="{% url 'idcards:design' %}">Card design</a></p>{% endif %}
+<p class="muted">Each card is valid for 1 year from the day it is issued. The QR holds only a secret link. Scanning it shows a public page with the name, photo, class or department and validity. Phone numbers and ID numbers are never shown there.</p>
+<p>
+  <a class="btn" href="?kind=student" {% if kind == "student" %}style="font-weight:700"{% endif %}>Students</a>
+  <a class="btn" href="?kind=staff" {% if kind == "staff" %}style="font-weight:700"{% endif %}>Staff</a>
+</p>
+<form method="get" class="card glass filters">
+  <input type="hidden" name="kind" value="{{ kind }}">
+  <input type="text" name="q" value="{{ q }}" placeholder="Name, code or admission no.">
+  {% if kind == "student" %}
+  <select name="cls"><option value="">All classes</option>
+    {% for c in classes %}<option value="{{ c.pk }}" {% if school_class and school_class.pk == c.pk %}selected{% endif %}>{{ c.name }}</option>{% endfor %}</select>
+  {% endif %}
+  <button class="btn" type="submit">Filter</button>
+  <a class="btn" href="{% url 'idcards:print' %}?{{ qs_params }}">Print all valid cards in this filter</a>
+</form>
+{% if can_manage %}
+<form method="post" action="{% url 'idcards:issue_missing' %}" class="card glass">
+  {% csrf_token %}
+  <input type="hidden" name="kind" value="{{ kind }}">
+  <input type="hidden" name="cls" value="{{ school_class.pk|default:'' }}">
+  <input type="hidden" name="q" value="{{ q }}">
+  <button class="btn primary" type="submit" style="width:auto" onclick="return confirm('Issue cards to everyone in this filter who has no valid card?');">Issue cards to everyone missing one</button>
+  <span class="muted small">Applies to the class filter above (the search box is ignored). Up to 500 at a time.</span>
+</form>
+{% endif %}
+<div class="card glass" style="overflow-x:auto">
+  <table>
+    <thead><tr><th>Name</th><th>Details</th><th>Card</th><th>Status</th><th></th></tr></thead>
+    <tbody>
+    {% for r in rows %}
+      <tr>
+        <td>{{ r.name }}</td><td>{{ r.detail }}</td>
+        <td>{% if r.card %}{{ r.card.card_no }}<br><span class="muted small">until {{ r.card.valid_until }}</span>{% else %}-{% endif %}</td>
+        <td><span class="badge">{{ r.status_label }}</span></td>
+        <td class="actions">
+          {% if r.status == "valid" %}
+            <a class="btn" href="{% url 'idcards:print_one' r.card.pk %}">Print</a>
+          {% endif %}
+          {% if can_manage %}
+            {% if r.status == "valid" %}
+              <form method="post" action="{% url 'idcards:reissue' r.card.pk %}" class="inline">
+                {% csrf_token %}<input type="hidden" name="cls" value="{{ school_class.pk|default:'' }}"><input type="hidden" name="q" value="{{ q }}">
+                <input type="text" name="reason" placeholder="Reason (lost, damaged...)" style="width:150px;margin:0">
+                <button class="btn" type="submit" onclick="return confirm('Revoke the old card and issue a new one?');">Reissue</button>
+              </form>
+              <form method="post" action="{% url 'idcards:revoke' r.card.pk %}" class="inline">
+                {% csrf_token %}<input type="hidden" name="cls" value="{{ school_class.pk|default:'' }}"><input type="hidden" name="q" value="{{ q }}">
+                <input type="text" name="reason" placeholder="Reason" required style="width:120px;margin:0">
+                <button class="btn" type="submit">Revoke</button>
+              </form>
+            {% else %}
+              <form method="post" action="{% url 'idcards:issue' %}" class="inline">
+                {% csrf_token %}<input type="hidden" name="kind" value="{{ kind }}"><input type="hidden" name="person_id" value="{{ r.id }}">
+                <input type="hidden" name="cls" value="{{ school_class.pk|default:'' }}"><input type="hidden" name="q" value="{{ q }}">
+                <button class="btn" type="submit">{% if r.status == "expired" %}Renew{% else %}Issue{% endif %}</button>
+              </form>
+            {% endif %}
+          {% endif %}
+        </td>
+      </tr>
+    {% empty %}<tr><td colspan="5">No one found.</td></tr>{% endfor %}
+    </tbody>
+  </table>
+  <p>
+    {% if page.has_previous %}<a class="btn" href="?{{ qs_params }}&page={{ page.previous_page_number }}">Previous</a>{% endif %}
+    Page {{ page.number }} of {{ page.paginator.num_pages }}
+    {% if page.has_next %}<a class="btn" href="?{{ qs_params }}&page={{ page.next_page_number }}">Next</a>{% endif %}
+  </p>
+</div>
+{% endblock %}

@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+{% block title %}{{ title }}{% endblock %}
+{% block content %}
+<h1>{{ title }}</h1>
+<form method="post" {% if multipart %}enctype="multipart/form-data"{% endif %} class="card glass" style="max-width:560px">
+  {% csrf_token %}
+  {{ form.as_p }}
+  {% if form.photo %}{% include "_camera.html" with input_id=form.photo.id_for_label %}{% endif %}
+  <button class="btn primary" type="submit">{{ submit_label|default:"Save" }}</button>
+  <a class="btn" href="{% url cancel_url %}">Cancel</a>
+</form>
+{% endblock %}

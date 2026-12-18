@@ -1,0 +1,75 @@
+{% extends "base.html" %}
+{% block title %}{{ invoice.invoice_no }}{% endblock %}
+{% block content %}
+<h1>{{ invoice.invoice_no }} <span class="badge">{{ invoice.get_status_display }}</span></h1>
+<p>{{ invoice.student.full_name }} ({{ invoice.student.admission_no }}) · {{ invoice.title }} · {{ invoice.session.name }}<br>
+   Issued {{ invoice.issue_date }} · Due {{ invoice.due_date }}</p>
+{% if invoice.status == "cancelled" %}<div class="alert">Cancelled: {{ invoice.cancelled_reason }}</div>{% endif %}
+
+<div class="card glass">
+  <table>
+    <thead><tr><th>Item</th><th>Amount</th><th>Discount</th><th>Net</th></tr></thead>
+    <tbody>
+    {% for l in lines %}
+      <tr><td>{{ l.description }}</td><td>{{ l.amount }}</td><td>{{ l.discount }}</td><td>{{ l.net }}</td></tr>
+    {% endfor %}
+    </tbody>
+    <tfoot>
+      <tr><th>Total</th><th></th><th></th><th>{{ invoice.total_amount }}</th></tr>
+      <tr><th>Paid</th><th></th><th></th><th>{{ paid }}</th></tr>
+      <tr><th>Balance</th><th></th><th></th><th>{{ balance }}</th></tr>
+    </tfoot>
+  </table>
+</div>
+
+{% if form %}
+<form method="post" action="{% url 'fees:payment_create' invoice.pk %}" class="card glass" style="max-width:520px">
+  {% csrf_token %}
+  <strong>Record payment</strong>
+  {{ form.as_p }}
+  <button class="btn primary" type="submit">Record payment</button>
+</form>
+{% endif %}
+
+<div class="card glass">
+  <h2>Payments</h2>
+  <table>
+    <thead><tr><th>Receipt</th><th>Date</th><th>Amount</th><th>Method</th><th>Reference</th><th>By</th><th>Status</th><th></th></tr></thead>
+    <tbody>
+    {% for p in payments %}
+      <tr>
+        <td><a href="{% url 'fees:receipt' p.pk %}">{{ p.receipt_no }}</a></td><td>{{ p.paid_on }}</td>
+        <td>{{ p.amount }}</td><td>{{ p.get_method_display }}</td><td>{{ p.reference }}</td>
+        <td>{{ p.received_by.username|default:"-" }}</td>
+        <td>{% if p.is_void %}<span class="badge">Void</span> {{ p.void_reason }}{% else %}Valid{% endif %}</td>
+        <td>
+          {% if can_void and not p.is_void %}
+          <form method="post" action="{% url 'fees:payment_void' p.pk %}" class="inline">
+            {% csrf_token %}
+            <input type="text" name="reason" placeholder="Reason" required style="width:160px;margin:0">
+            <button class="btn" type="submit" onclick="return confirm('Void this payment?');">Void</button>
+          </form>
+          {% endif %}
+        </td>
+      </tr>
+    {% empty %}<tr><td colspan="8">No payments yet.</td></tr>{% endfor %}
+    </tbody>
+  </table>
+</div>
+
+<p>
+  {% if can_collect and open and balance > 0 and not invoice.late_fee_applied %}
+  <form method="post" action="{% url 'fees:late_fee_apply' invoice.pk %}" class="inline">
+    {% csrf_token %}<button class="btn" type="submit" onclick="return confirm('Add a late fee to this invoice?');">Apply late fee</button>
+  </form>
+  {% endif %}
+  {% if can_void and open %}
+  <form method="post" action="{% url 'fees:invoice_cancel' invoice.pk %}" class="inline">
+    {% csrf_token %}
+    <input type="text" name="reason" placeholder="Reason to cancel" required style="width:200px;margin:0">
+    <button class="btn" type="submit" onclick="return confirm('Cancel this invoice?');">Cancel invoice</button>
+  </form>
+  {% endif %}
+  <a class="btn" href="{% url 'fees:invoice_list' %}">Back</a>
+</p>
+{% endblock %}

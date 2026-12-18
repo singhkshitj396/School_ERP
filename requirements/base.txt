@@ -1,0 +1,13 @@
+Django>=5.2,<6.0
+python-dotenv>=1.0
+Pillow>=10.0
+cryptography>=41
+razorpay
+openpyxl
+qrcode
+pytest 
+pytest-django 
+pytest-sugar
+rich 
+pytest-html 
+pytest-xdist

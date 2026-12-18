@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% block title %}Timetable{% endblock %}
+{% block content %}
+<h1>Timetable</h1>
+<p>
+  <a class="btn" href="{% url 'academics:subject_list' %}">Subjects</a>
+  <a class="btn" href="{% url 'academics:period_list' %}">Periods</a>
+  <a class="btn" href="{% url 'academics:my_timetable' %}">My timetable</a>
+</p>
+{% if erp_perms.academics_manage and teachers %}{% endif %}
+<div class="card glass">
+  <table>
+    <thead><tr><th>Section</th><th>School</th><th></th></tr></thead>
+    <tbody>
+    {% for s in sections %}
+      <tr>
+        <td>{{ s }}</td><td>{{ s.school.name }}</td>
+        <td class="actions">
+          <a class="btn" href="{% url 'academics:section_timetable' s.pk %}">Timetable</a>
+          <a class="btn" href="{% url 'academics:section_subjects' s.pk %}">Subjects and teachers</a>
+        </td>
+      </tr>
+    {% empty %}<tr><td colspan="3">No sections yet. Create classes and sections first.</td></tr>{% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

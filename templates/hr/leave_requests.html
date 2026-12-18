@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+{% block title %}Leave requests{% endblock %}
+{% block content %}
+<h1>Leave requests</h1>
+<form method="get" class="card glass filters">
+  <select name="status" onchange="this.form.submit()">
+    <option value="all" {% if selected_status == "all" %}selected{% endif %}>All</option>
+    {% for v, l in status_choices %}<option value="{{ v }}" {% if v == selected_status %}selected{% endif %}>{{ l }}</option>{% endfor %}
+  </select>
+</form>
+<div class="card glass" style="overflow-x:auto">
+  <table>
+    <thead><tr><th>Person</th><th>Type</th><th>From</th><th>To</th><th>Days</th><th>Reason</th><th>Status</th><th>Decision</th></tr></thead>
+    <tbody>
+    {% for r in page %}
+      <tr>
+        <td>{{ r.user.get_full_name|default:r.user.username }}</td><td>{{ r.leave_type.name }}</td>
+        <td>{{ r.start_date }}</td><td>{{ r.end_date }}</td><td>{{ r.days|floatformat:"-1" }}</td><td>{{ r.reason }}</td>
+        <td><span class="badge">{{ r.get_status_display }}</span></td>
+        <td>
+          {% if r.status == "pending" %}
+          <form method="post" action="{% url 'hr:leave_decide' r.pk %}" class="inline">
+            {% csrf_token %}
+            <input type="text" name="note" placeholder="Note (required to reject)" style="width:190px;margin:0">
+            <button class="btn primary" type="submit" name="action" value="approve" style="width:auto">Approve</button>
+            <button class="btn" type="submit" name="action" value="reject">Reject</button>
+          </form>
+          {% else %}{{ r.decision_note }}{% endif %}
+        </td>
+      </tr>
+    {% empty %}<tr><td colspan="8">No requests.</td></tr>{% endfor %}
+    </tbody>
+  </table>
+  <p>
+    {% if page.has_previous %}<a class="btn" href="?status={{ selected_status }}&page={{ page.previous_page_number }}">Previous</a>{% endif %}
+    Page {{ page.number }} of {{ page.paginator.num_pages }}
+    {% if page.has_next %}<a class="btn" href="?status={{ selected_status }}&page={{ page.next_page_number }}">Next</a>{% endif %}
+  </p>
+</div>
+{% endblock %}

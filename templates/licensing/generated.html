@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+{% block title %}New license keys{% endblock %}
+{% block content %}
+<h1>{{ keys|length }} license key{{ keys|length|pluralize }} created</h1>
+<div class="alert">Copy or download these keys now. They are shown <strong>only once</strong> and cannot be recovered. Do not refresh this page.</div>
+<div class="card glass">
+  <pre id="keys" style="user-select:all;white-space:pre-wrap">{% for lic, raw in keys %}{{ raw }}
+{% endfor %}</pre>
+  <button class="btn primary" type="button" id="download" style="width:auto">Download as .txt</button>
+  <a class="btn" href="{% url 'licensing:licenses' %}">Done</a>
+</div>
+<div class="card glass">
+  <p>Plan <strong>{{ keys.0.0.plan.name }}</strong>, {{ keys.0.0.duration_days }} days each.
+  For: {{ keys.0.0.school.name|default:"any school" }}.{% if keys.0.0.redeem_by %} Redeem by {{ keys.0.0.redeem_by }}.{% endif %}</p>
+</div>
+<script>
+document.getElementById("download").addEventListener("click", function () {
+  var blob = new Blob([document.getElementById("keys").textContent], {type: "text/plain"});
+  var link = document.createElement("a");
+  link.href = URL.createObjectURL(blob);
+  link.download = "license-keys.txt";
+  link.click();
+});
+</script>
+{% endblock %}

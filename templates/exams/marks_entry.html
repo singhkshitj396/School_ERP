@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+{% block title %}Marks {{ section }}{% endblock %}
+{% block content %}
+<h1>{{ es.subject.name }}: {{ section }}</h1>
+<p class="muted">{{ exam.name }} · maximum {{ es.max_marks }} · pass {{ es.pass_marks }}</p>
+{% if locked %}<div class="alert">Results are published, so marks are locked. Unpublish the exam to change them.</div>{% endif %}
+<form method="post" class="card glass" style="overflow-x:auto">
+  {% csrf_token %}
+  <table>
+    <thead><tr><th>Roll</th><th>Student</th><th>Marks</th><th>Absent</th></tr></thead>
+    <tbody>
+    {% for r in rows %}
+      <tr>
+        <td>{{ r.enrollment.roll_number|default_if_none:"" }}</td>
+        <td>{{ r.enrollment.student.full_name }}</td>
+        <td><input type="number" step="0.01" min="0" max="{{ es.max_marks }}" style="width:110px;margin:0"
+                   name="marks_{{ r.enrollment.student_id }}"
+                   value="{% if r.mark and r.mark.marks is not None %}{{ r.mark.marks }}{% endif %}" {% if locked %}disabled{% endif %}></td>
+        <td><input type="checkbox" name="absent_{{ r.enrollment.student_id }}" {% if r.mark and r.mark.is_absent %}checked{% endif %} {% if locked %}disabled{% endif %}></td>
+      </tr>
+    {% empty %}<tr><td colspan="4">No enrolled students in this section for the exam's session.</td></tr>{% endfor %}
+    </tbody>
+  </table>
+  {% if rows and not locked %}
+  <p class="muted small">Leave marks empty (and Absent unticked) to leave a student unmarked. Nothing is saved if any row is invalid.</p>
+  <button class="btn primary" type="submit" style="max-width:200px">Save marks</button>
+  {% endif %}
+</form>
+<a class="btn" href="{% url 'exams:subject_sections' es.pk %}">Back</a>
+{% endblock %}

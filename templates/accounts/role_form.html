@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+{% block title %}New role{% endblock %}
+{% block content %}
+<h1>New role</h1>
+<form method="post" class="card glass" style="max-width:420px">
+  {% csrf_token %}
+  {% for e in form.name.errors %}<div class="alert">{{ e }}</div>{% endfor %}
+  <label>Role name</label>
+  <input type="text" name="name" value="{{ form.name.value|default:'' }}" required autofocus>
+  <button class="btn primary" type="submit">Create</button>
+</form>
+{% endblock %}

@@ -1,0 +1,13 @@
+{% if chart.empty %}<p class="muted">No data yet.</p>{% else %}
+<svg viewBox="0 0 {{ chart.width }} {{ chart.height }}" role="img" aria-label="{{ title }}" style="width:100%;max-width:{{ chart.width }}px;height:auto">
+  <line x1="30" y1="{{ chart.baseline }}" x2="{{ chart.width }}" y2="{{ chart.baseline }}" stroke="currentColor" opacity=".3"/>
+  {% for b in chart.bars %}
+  <g>
+    <title>{{ b.label }}: {{ b.display }}</title>
+    <rect x="{{ b.x }}" y="{{ b.y }}" width="{{ b.w }}" height="{{ b.h }}" rx="3" fill="{{ b.color }}"/>
+    <text x="{{ b.cx }}" y="{{ b.ty }}" font-size="10" text-anchor="middle" fill="currentColor">{{ b.display }}</text>
+    <text x="{{ b.cx }}" y="{{ chart.label_y }}" font-size="10" text-anchor="middle" fill="currentColor">{{ b.short }}</text>
+  </g>
+  {% endfor %}
+</svg>
+{% endif %}

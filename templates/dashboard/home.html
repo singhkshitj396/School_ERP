@@ -1,0 +1,92 @@
+{% extends "base.html" %}
+{% block title %}Dashboard · {{ brand_name }}{% endblock %}
+{% block content %}
+<h1>Dashboard</h1>
+
+{% if platform_view %}
+  <div class="cards">
+    <div class="card glass"><span class="muted">Schools</span><strong>{{ schools|length }}</strong></div>
+    <div class="card glass"><span class="muted">Unused license keys</span><strong>{{ license_stats.unused }}</strong></div>
+    <div class="card glass"><span class="muted">Redeemed keys</span><strong>{{ license_stats.redeemed }}</strong></div>
+  </div>
+  <div class="card glass">
+    <a class="btn primary" href="{% url 'licensing:licenses' %}" style="width:auto">Generate and manage license keys</a>
+    {% if renewals %}
+    <h2>Subscriptions ending within 30 days, or expired</h2>
+    <table>
+      <thead><tr><th>School</th><th>Plan</th><th>Ends</th><th>Days left</th></tr></thead>
+      <tbody>{% for s in renewals %}<tr><td>{{ s.name }}</td><td>{{ s.plan.name }}</td><td>{{ s.subscription_end }}</td><td>{{ s.days_left }}</td></tr>{% endfor %}</tbody>
+    </table>
+    {% endif %}
+  </div>
+  <div class="card glass">
+    <h2>Schools</h2>
+    <table>
+      <thead><tr><th>Name</th><th>Code</th><th>Plan</th><th>Status</th><th>Subscription</th></tr></thead>
+      <tbody>
+      {% for s in schools %}
+        <tr>
+          <td>{{ s.name }}</td><td>{{ s.code }}</td><td>{{ s.plan.name }}</td>
+          <td>{% if s.is_active %}Active{% else %}Inactive{% endif %}</td>
+          <td>{% if s.is_subscription_valid %}Valid{% else %}Expired{% endif %}</td>
+        </tr>
+      {% empty %}
+        <tr><td colspan="5">No schools yet. Create one in the Admin Panel.</td></tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+
+{% elif school %}
+  {% if not school.is_subscription_valid %}
+    <div class="alert">Subscription expired on {{ school.subscription_end }}. Please renew.{% if can_renew %} <a href="{% url 'licensing:license' %}">Enter a license key</a>{% endif %}</div>
+  {% elif renewal_banner %}
+    <div class="alert">{{ renewal_banner }}{% if can_renew %} <a href="{% url 'licensing:license' %}">Renew with a license key</a>{% endif %}</div>
+  {% endif %}
+  <div class="cards">
+    <div class="card glass"><span class="muted">Academic session</span>
+      <strong>{% if session %}{{ session.name }}{% else %}Not set{% endif %}</strong></div>
+    <div class="card glass"><span class="muted">Plan</span><strong>{{ school.plan.name }}</strong></div>
+    <div class="card glass"><span class="muted">Student limit</span><strong>{{ school.plan.max_students }}</strong></div>
+    <div class="card glass"><span class="muted">Staff limit</span><strong>{{ school.plan.max_staff }}</strong></div>
+    <div class="card glass"><span class="muted">Timezone</span><strong>{{ school.timezone }}</strong></div>
+  </div>
+
+  {% if cards %}
+  <div class="cards">
+    {% for label, value in cards %}
+    <div class="card glass"><span class="muted">{{ label }}</span><strong>{{ value }}</strong></div>
+    {% endfor %}
+  </div>
+  {% endif %}
+
+  {% if charts %}
+  <form method="get" class="card glass filters">
+    <label>Attendance period</label>
+    <select name="period">
+      {% for value, label in period_choices %}<option value="{{ value }}" {% if value == period %}selected{% endif %}>{{ label }}</option>{% endfor %}
+    </select>
+    {% if exams %}
+    <label>Exam</label>
+    <select name="exam">
+      {% for e in exams %}<option value="{{ e.pk }}" {% if selected_exam and e.pk == selected_exam.pk %}selected{% endif %}>{{ e.name }} ({{ e.session.name }})</option>{% endfor %}
+    </select>
+    {% endif %}
+    <button class="btn" type="submit">Apply</button>
+  </form>
+  <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:14px">
+    {% for w in charts %}
+    <div class="card glass">
+      <h3 style="margin:0">{{ w.title }}</h3>
+      {% if w.note %}<p class="muted small">{{ w.note }}</p>{% endif %}
+      {% if w.kind == "pie" %}{% include "dashboard/_pie.html" with chart=w.chart title=w.title %}
+      {% else %}{% include "dashboard/_bar.html" with chart=w.chart title=w.title %}{% endif %}
+    </div>
+    {% endfor %}
+  </div>
+  {% endif %}
+
+{% else %}
+  <div class="alert">Your account is not linked to an active school. Contact the platform administrator.</div>
+{% endif %}
+{% endblock %}

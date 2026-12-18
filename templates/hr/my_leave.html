@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+{% block title %}My leave{% endblock %}
+{% block content %}
+<h1>My leave</h1>
+<div class="card glass">
+  <h2>Balance</h2>
+  <table>
+    <thead><tr><th>Type</th><th>Paid</th><th>Remaining</th></tr></thead>
+    <tbody>
+    {% for b in balances %}
+      <tr><td>{{ b.type.name }}</td><td>{% if b.type.is_paid %}Yes{% else %}No{% endif %}</td>
+          <td>{% if b.remaining is None %}Unlimited{% else %}{{ b.remaining|floatformat:"-1" }}{% endif %}</td></tr>
+    {% empty %}<tr><td colspan="3">No leave types are set up yet.</td></tr>{% endfor %}
+    </tbody>
+  </table>
+</div>
+<form method="post" action="{% url 'hr:leave_apply' %}" class="card glass" style="max-width:520px">
+  {% csrf_token %}
+  <strong>Apply for leave</strong>
+  {{ form.as_p }}
+  <button class="btn primary" type="submit">Submit request</button>
+</form>
+<div class="card glass" style="overflow-x:auto">
+  <h2>My requests</h2>
+  <table>
+    <thead><tr><th>Type</th><th>From</th><th>To</th><th>Days</th><th>Reason</th><th>Status</th><th>Note</th><th></th></tr></thead>
+    <tbody>
+    {% for r in requests %}
+      <tr><td>{{ r.leave_type.name }}</td><td>{{ r.start_date }}</td><td>{{ r.end_date }}</td><td>{{ r.days|floatformat:"-1" }}</td>
+        <td>{{ r.reason }}</td><td><span class="badge">{{ r.get_status_display }}</span></td><td>{{ r.decision_note }}</td>
+        <td>{% if r.status == "pending" %}<form method="post" action="{% url 'hr:leave_cancel' r.pk %}" class="inline">{% csrf_token %}<button class="btn" type="submit">Cancel</button></form>{% endif %}</td></tr>
+    {% empty %}<tr><td colspan="8">No requests yet.</td></tr>{% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

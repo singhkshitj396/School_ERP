@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+{% block title %}Hostel{% endblock %}
+{% block content %}
+<h1>Hostels</h1>
+<p>{% if can_manage %}<a class="btn" href="{% url 'hostel:hostel_create' %}">Add a hostel</a>
+  <a class="btn" href="{% url 'hostel:hostel_fees' %}">Generate hostel fees</a>{% endif %}
+  {% if can_allocate %}<a class="btn" href="{% url 'hostel:allocate' %}">Allocate a student</a>{% endif %}
+  <a class="btn" href="{% url 'hostel:allocations' %}">Residents</a></p>
+<div class="card glass">
+  <table>
+    <thead><tr><th>Hostel</th><th>Type</th><th>Warden</th><th>Beds</th><th>Residents</th><th>Free</th><th></th></tr></thead>
+    <tbody>
+    {% for r in rows %}
+      <tr><td>{{ r.hostel.name }}{% if not r.hostel.is_active %} <span class="badge">Inactive</span>{% endif %}</td>
+        <td>{{ r.hostel.get_kind_display }}</td>
+        <td>{% if r.hostel.warden %}{{ r.hostel.warden.get_full_name|default:r.hostel.warden.username }}{% else %}-{% endif %}</td>
+        <td>{{ r.beds }}</td><td>{{ r.used }}</td><td>{{ r.free }}</td>
+        <td><a class="btn" href="{% url 'hostel:hostel_detail' r.hostel.pk %}">Open</a></td></tr>
+    {% empty %}<tr><td colspan="7">No hostels yet.</td></tr>{% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

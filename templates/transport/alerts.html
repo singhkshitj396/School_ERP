@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% block title %}Transport alerts{% endblock %}
+{% block content %}
+<h1>Transport alerts</h1>
+<div class="card glass">
+  <h2>Vehicle documents expiring within 30 days</h2>
+  <table>
+    <thead><tr><th>Vehicle</th><th>Document</th><th>Expiry</th><th>Status</th></tr></thead>
+    <tbody>
+    {% for d in docs %}
+      <tr><td>{{ d.vehicle.reg_no }}</td><td>{{ d.document }}</td><td>{{ d.expiry }}</td>
+        <td><span class="badge">{% if d.expired %}Expired {{ d.days|cut:"-" }} days ago{% else %}{{ d.days }} days left{% endif %}</span></td></tr>
+    {% empty %}<tr><td colspan="4">Nothing is due.</td></tr>{% endfor %}
+    </tbody>
+  </table>
+</div>
+<div class="card glass" style="overflow-x:auto">
+  <h2>SOS alerts</h2>
+  <table>
+    <thead><tr><th>When</th><th>Driver</th><th>Location</th><th>Note</th><th>Status</th><th></th></tr></thead>
+    <tbody>
+    {% for a in sos %}
+      <tr><td>{{ a.created_at|date:"Y-m-d H:i" }}</td><td>{{ a.driver.get_full_name|default:a.driver.username }}</td>
+        <td>{% if a.latitude is not None %}{{ a.latitude }}, {{ a.longitude }}{% endif %}</td><td>{{ a.note }}</td>
+        <td>{% if a.resolved_at %}Resolved{% else %}<strong>OPEN</strong>{% endif %}</td>
+        <td>{% if can_manage and not a.resolved_at %}<form method="post" action="{% url 'transport:sos_resolve' a.pk %}" class="inline">{% csrf_token %}<button class="btn" type="submit">Resolve</button></form>{% endif %}</td></tr>
+    {% empty %}<tr><td colspan="6">No alerts.</td></tr>{% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

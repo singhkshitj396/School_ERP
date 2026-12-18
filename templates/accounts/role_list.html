@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+{% block title %}Roles{% endblock %}
+{% block content %}
+<h1>Roles</h1>
+<p><a class="btn" href="{% url 'accounts:role_create' %}">New role</a></p>
+<div class="card glass">
+  <table>
+    <thead><tr><th>Name</th><th>School</th><th>Type</th><th>Permissions</th><th></th></tr></thead>
+    <tbody>
+    {% for r in roles %}
+      <tr>
+        <td>{{ r.name }}</td><td>{{ r.school.name }}</td>
+        <td>{% if r.is_system %}System{% else %}Custom{% endif %}</td>
+        <td>{% if "*" in r.permissions %}All{% else %}{{ r.permissions|length }}{% endif %}</td>
+        <td class="actions">
+          <a class="btn" href="{% url 'accounts:role_edit' r.pk %}">Permissions</a>
+          {% if not r.is_system %}
+          <form method="post" action="{% url 'accounts:role_delete' r.pk %}" class="inline"
+                onsubmit="return confirm('Delete this role?');">
+            {% csrf_token %}<button class="btn" type="submit">Delete</button>
+          </form>
+          {% endif %}
+        </td>
+      </tr>
+    {% empty %}<tr><td colspan="5">No roles.</td></tr>
+    {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

@@ -1,0 +1,50 @@
+{% extends "base.html" %}
+{% block title %}Import data{% endblock %}
+{% block content %}
+<h1>Import data</h1>
+<p class="muted">Upload a CSV file (Excel: Save As, "CSV UTF-8"). You get a preview first and nothing is saved until you confirm. Existing records are never changed. Up to {{ max_rows }} rows per file. Dates: 2016-05-20 or 20/05/2016.</p>
+
+{% if can_students %}
+<div class="card glass" style="max-width:720px">
+  <h2>Students</h2>
+  <p><b>Required columns:</b> {{ student_required|join:", " }}<br>
+     <b>Optional:</b> {{ student_optional|join:", " }}</p>
+  <p class="muted small">Class and section must already exist (matched by name). If guardian_phone is filled, a primary guardian is created or linked, so siblings with the same phone share one guardian. Students without admission_no get one automatically.</p>
+  <form method="post" action="{% url 'imports:upload' 'students' %}" enctype="multipart/form-data">
+    {% csrf_token %}
+    <input type="file" name="file" accept=".csv" required>
+    <button class="btn primary" type="submit" style="width:auto">Upload and preview</button>
+    <a class="btn" href="{% url 'imports:sample' 'students' %}">Download sample file</a>
+  </form>
+</div>
+{% endif %}
+
+{% if can_staff %}
+<div class="card glass" style="max-width:720px">
+  <h2>Staff</h2>
+  <p><b>Required columns:</b> {{ staff_required|join:", " }}<br>
+     <b>Optional:</b> {{ staff_optional|join:", " }}</p>
+  <p class="muted small">role is a role code or name (not school_admin, parent or student). Each staff member gets a login with no password: set one under Users, or they can sign in with an OTP. Salary is not imported; set it on the staff profile.</p>
+  <form method="post" action="{% url 'imports:upload' 'staff' %}" enctype="multipart/form-data">
+    {% csrf_token %}
+    <input type="file" name="file" accept=".csv" required>
+    <button class="btn primary" type="submit" style="width:auto">Upload and preview</button>
+    <a class="btn" href="{% url 'imports:sample' 'staff' %}">Download sample file</a>
+  </form>
+</div>
+{% endif %}
+
+<div class="card glass">
+  <h2>Your recent imports</h2>
+  <table>
+    <thead><tr><th>When</th><th>Type</th><th>File</th><th>Rows</th><th>Status</th><th></th></tr></thead>
+    <tbody>
+    {% for b in recent %}
+      <tr><td>{{ b.created_at|date:"Y-m-d H:i" }}</td><td>{{ b.get_kind_display }}</td><td>{{ b.filename }}</td>
+          <td>{{ b.row_count }}</td><td><span class="badge">{{ b.get_status_display }}</span></td>
+          <td><a class="btn" href="{% url 'imports:batch' b.pk %}">Open</a></td></tr>
+    {% empty %}<tr><td colspan="6">No imports yet.</td></tr>{% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

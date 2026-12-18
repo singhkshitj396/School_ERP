@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+{% block title %}Kiosk devices{% endblock %}
+{% block content %}
+<h1>Kiosk devices</h1>
+{% if can_manage and current_school %}
+<form method="post" action="{% url 'biometrics:device_create' %}" class="card glass" style="max-width:420px">
+  {% csrf_token %}
+  <strong>Register a gate kiosk</strong>
+  <input type="text" name="name" placeholder="e.g. Main gate" maxlength="100" required>
+  <button class="btn primary" type="submit">Register</button>
+</form>
+{% endif %}
+<div class="card glass">
+  <table>
+    <thead><tr><th>Name</th><th>School</th><th>Status</th><th>Last seen</th><th></th></tr></thead>
+    <tbody>
+    {% for d in devices %}
+      <tr>
+        <td>{{ d.name }}</td><td>{{ d.school.name }}</td>
+        <td>{% if d.is_active %}Active{% else %}Disabled{% endif %}</td>
+        <td>{{ d.last_seen_at|date:"Y-m-d H:i"|default:"never" }}</td>
+        <td>{% if can_manage %}
+          <form method="post" action="{% url 'biometrics:device_toggle' d.pk %}" class="inline">
+            {% csrf_token %}<button class="btn" type="submit">{% if d.is_active %}Disable{% else %}Enable{% endif %}</button>
+          </form>{% endif %}
+        </td>
+      </tr>
+    {% empty %}<tr><td colspan="5">No kiosks registered.</td></tr>{% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

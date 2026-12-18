@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{% block title %}Salary changes{% endblock %}
+{% block content %}
+<h1>Salary: {{ person.get_full_name|default:person.username }}</h1>
+<p><a class="btn" href="{% url 'hr:staff_list' %}">Back to staff</a></p>
+<div class="card glass" style="overflow-x:auto">
+  <h2>Pay structure by date</h2>
+  <p class="muted small">The first row comes from the staff profile and applies until the first dated change. Payslips pay each working day at the structure valid on that day.</p>
+  <table>
+    <thead><tr><th>From</th><th>Basic</th><th>HRA</th><th>DA</th><th>TA</th><th>Other allow.</th><th>Fixed ded.</th><th>TDS</th><th>Prof. tax</th><th>Note</th><th></th></tr></thead>
+    <tbody>
+      <tr><td>Start (profile)</td><td>{{ profile.basic_salary }}</td><td>{{ profile.hra }}</td><td>{{ profile.da }}</td><td>{{ profile.ta }}</td>
+        <td>{{ profile.allowances }}</td><td>{{ profile.deductions }}</td><td>{{ profile.tds }}</td><td>{{ profile.professional_tax }}</td><td></td><td></td></tr>
+    {% for r in revisions %}
+      <tr><td>{{ r.effective_from }}</td><td>{{ r.basic_salary }}</td><td>{{ r.hra }}</td><td>{{ r.da }}</td><td>{{ r.ta }}</td>
+        <td>{{ r.allowances }}</td><td>{{ r.deductions }}</td><td>{{ r.tds }}</td><td>{{ r.professional_tax }}</td><td>{{ r.note }}</td>
+        <td><form method="post" action="{% url 'hr:salary_delete' r.pk %}" class="inline" onsubmit="return confirm('Remove this salary change?');">{% csrf_token %}<button class="btn" type="submit">Remove</button></form></td></tr>
+    {% endfor %}
+    </tbody>
+  </table>
+</div>
+<form method="post" class="card glass" style="max-width:560px">
+  {% csrf_token %}
+  <strong>Add a salary change</strong>
+  <p class="muted small">The fields start with today's pay. Enter the new amounts and the date they start.</p>
+  {{ form.as_p }}
+  <button class="btn primary" type="submit">Save salary change</button>
+</form>
+{% endblock %}

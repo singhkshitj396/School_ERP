@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% block title %}Settings{% endblock %}
+{% block content %}
+<h1>Settings</h1>
+<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:14px">
+{% for title, links in sections %}
+  <div class="card glass">
+    <h2 style="margin-top:0">{{ title }}</h2>
+    <ul style="list-style:none;padding:0;margin:0">
+      {% for label, url in links %}<li style="margin:6px 0"><a href="{{ url }}">{{ label }}</a></li>{% endfor %}
+    </ul>
+  </div>
+{% endfor %}
+</div>
+{% if show_backup_help %}
+<div class="card glass" style="margin-top:14px">
+  <h2 style="margin-top:0">Backups</h2>
+  <p class="muted">Backups are made on the server with <code>py manage.py backup_data</code> and checked with <code>verify_backup</code>. See docs/BACKUP.md. Keep copies on another computer or drive, and test a restore before you rely on them.</p>
+</div>
+{% endif %}
+{% endblock %}

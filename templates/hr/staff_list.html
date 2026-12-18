@@ -1,0 +1,61 @@
+{% extends "base.html" %}
+{% block title %}Staff{% endblock %}
+{% block content %}
+<h1>Staff</h1>
+<form method="get" class="card glass filters">
+  <select name="status">{% for v, l in status_choices %}<option value="{{ v }}" {% if v == status %}selected{% endif %}>{{ l }}</option>{% endfor %}</select>
+  <select name="role"><option value="">All roles</option>
+    {% for r in roles %}<option value="{{ r.code }}" {% if r.code == selected_role %}selected{% endif %}>{{ r.name }}</option>{% endfor %}</select>
+  <button class="btn" type="submit">Filter</button>
+</form>
+<div class="card glass" style="overflow-x:auto">
+  <table>
+    <thead><tr><th>Code</th><th>Name</th><th>Role</th><th>Designation</th><th>Department</th><th>Joined</th>
+      {% if show_salary %}<th>Basic</th><th>Allow.</th><th>Deduct.</th>{% endif %}
+      <th>Status</th><th></th></tr></thead>
+    <tbody>
+    {% for r in rows %}
+      <tr>
+        <td>{{ r.profile.employee_code|default:"-" }}</td>
+        <td>{{ r.user.get_full_name|default:r.user.username }}</td>
+        <td>{{ r.user.role.name|default:"-" }}</td>
+        <td>{{ r.profile.designation|default:"" }}</td><td>{{ r.profile.department|default:"" }}</td>
+        <td>{{ r.profile.joining_date|default:"" }}</td>
+        {% if show_salary %}<td>{{ r.profile.basic_salary|default:"" }}</td><td>{{ r.profile.allowances|default:"" }}</td><td>{{ r.profile.deductions|default:"" }}</td>{% endif %}
+        <td>
+          {% if r.profile %}<span class="badge">{{ r.profile.get_employment_status_display }}</span>
+            {% if r.profile.left_on %}{{ r.profile.left_on }}{% endif %}{% else %}No profile{% endif %}
+          {% if r.on_leave %}<span class="badge">On leave</span>{% endif %}
+        </td>
+        <td class="actions">
+          {% if r.profile and can_personal %}
+            <a class="btn" href="{% url 'hr:staff_detail' r.user.pk %}">Open</a>
+          {% endif %}
+
+          {% if r.profile and show_salary %}
+            <a class="btn" href="{% url 'hr:salary_changes' r.user.pk %}">Salary</a>
+          {% endif %}
+
+          {% if can_manage %}
+            {% if r.profile and not r.profile.is_active %}
+              <form method="post" action="{% url 'hr:staff_reinstate' r.user.pk %}" class="inline" onsubmit="return confirm('Reinstate this person and re-enable their login?');">
+                {% csrf_token %}
+                <button class="btn" type="submit">Reinstate</button>
+              </form>
+            {% else %}
+              <a class="btn" href="{% url 'hr:profile_edit' r.user.pk %}">
+                {% if r.profile %}Edit profile{% else %}Create profile{% endif %}
+              </a>
+
+              {% if r.profile %}
+                <a class="btn" href="{% url 'hr:staff_separate' r.user.pk %}">Separate</a>
+              {% endif %}
+            {% endif %}
+          {% endif %}
+        </td>
+      </tr>
+    {% empty %}<tr><td colspan="12">No staff match this filter.</td></tr>{% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

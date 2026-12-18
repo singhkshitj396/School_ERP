@@ -1,0 +1,59 @@
+{% extends "base.html" %}
+{% block title %}{{ exam.name }}{% endblock %}
+{% block content %}
+<h1>{{ exam.name }} <span class="muted">({{ exam.session.name }})</span>
+  <span class="badge">{% if exam.is_published %}Published{% else %}Draft{% endif %}</span></h1>
+
+{% if erp_perms.exams_publish %}
+<form method="post" action="{% url 'exams:publish' exam.pk %}" class="inline">
+  {% csrf_token %}
+  {% if exam.is_published %}
+    <input type="hidden" name="action" value="unpublish">
+    <button class="btn" type="submit" onclick="return confirm('Unpublish? Parents will no longer see these results and marks become editable.');">Unpublish results</button>
+  {% else %}
+    <input type="hidden" name="action" value="publish">
+    <button class="btn primary" type="submit" style="width:auto" onclick="return confirm('Publish? Parents will see these results and marks will be locked.');">Publish results</button>
+  {% endif %}
+</form>
+{% endif %}
+
+{% if form %}
+<form method="post" action="{% url 'exams:subject_add' exam.pk %}" class="card glass" style="max-width:520px">
+  {% csrf_token %}
+  <strong>Add exam subject</strong>
+  {{ form.as_p }}
+  <button class="btn primary" type="submit">Add</button>
+</form>
+{% endif %}
+
+{% for block in blocks %}
+<div class="card glass">
+  <h2>{{ block.school_class.name }}</h2>
+  <table>
+    <thead><tr><th>Subject</th><th>Max</th><th>Pass</th><th></th></tr></thead>
+    <tbody>
+    {% for es in block.subjects %}
+      <tr>
+        <td>{{ es.subject.name }}</td><td>{{ es.max_marks }}</td><td>{{ es.pass_marks }}</td>
+        <td class="actions">
+          {% if erp_perms.exams_enter_marks %}<a class="btn" href="{% url 'exams:subject_sections' es.pk %}">Enter marks</a>{% endif %}
+          {% if erp_perms.exams_manage and not exam.is_published %}
+          <form method="post" action="{% url 'exams:subject_delete' es.pk %}" class="inline"
+                onsubmit="return confirm('Remove this subject and its marks?');">
+            {% csrf_token %}<button class="btn" type="submit">Remove</button>
+          </form>
+          {% endif %}
+        </td>
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  <p>Results:
+    {% for s in block.sections %}<a class="btn" href="{% url 'exams:section_results' exam.pk s.pk %}">{{ s }}</a>{% empty %}<span class="muted">no sections</span>{% endfor %}
+  </p>
+</div>
+{% empty %}
+<div class="card glass">No subjects added yet.</div>
+{% endfor %}
+<a class="btn" href="{% url 'exams:list' %}">Back</a>
+{% endblock %}

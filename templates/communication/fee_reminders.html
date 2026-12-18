@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% block title %}Fee reminders{% endblock %}
+{% block content %}
+<h1>Fee reminders</h1>
+<div class="card glass" style="max-width:640px">
+  <strong>Channel status</strong>
+  <p class="small">SMS: {% if channel_status.sms_ready %}ready{% else %}not available. {{ channel_status.sms_note }}{% endif %}<br>
+     Email: {{ channel_status.email_note }}</p>
+  <p>{{ total }} overdue invoice(s); {{ waiting }} can be reminded now. An invoice is skipped for {{ cooldown_days }} days after a reminder was successfully sent. Each run handles at most {{ batch_limit }} invoices.</p>
+</div>
+<form method="post" class="card glass" style="max-width:640px">
+  {% csrf_token %}
+  {{ form.as_p }}
+  <button class="btn primary" type="submit" onclick="return confirm('Send reminders to the guardians of {{ waiting }} overdue invoice(s)?');">Send reminders</button>
+</form>
+<div class="card glass" style="overflow-x:auto">
+  <table>
+    <thead><tr><th>Invoice</th><th>Student</th><th>Due</th><th>Balance</th><th>Reminder</th></tr></thead>
+    <tbody>
+    {% for r in rows %}
+      <tr>
+        <td><a href="{% url 'fees:invoice_detail' r.invoice.pk %}">{{ r.invoice.invoice_no }}</a></td>
+        <td>{{ r.invoice.student.full_name }}</td><td>{{ r.invoice.due_date }}</td><td>{{ r.balance }}</td>
+        <td>{% if r.recent %}Sent recently{% else %}Due{% endif %}</td>
+      </tr>
+    {% empty %}<tr><td colspan="5">No overdue invoices.</td></tr>{% endfor %}
+    </tbody>
+  </table>
+  {% if total > 300 %}<p class="muted small">Showing the first 300 of {{ total }}.</p>{% endif %}
+</div>
+{% endblock %}

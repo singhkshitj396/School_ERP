@@ -1,0 +1,50 @@
+{% extends "base.html" %}
+{% block title %}Admissions{% endblock %}
+{% block content %}
+<h1>Admission applications</h1>
+{% if erp_perms.admissions_manage %}<p><a class="btn" href="{% url 'students:application_create' %}">New application</a></p>{% endif %}
+
+<form method="get" class="card glass filters">
+  <select name="status" onchange="this.form.submit()">
+    <option value="">All statuses</option>
+    {% for value, label in status_choices %}
+      <option value="{{ value }}" {% if value == selected_status %}selected{% endif %}>{{ label }}</option>
+    {% endfor %}
+  </select>
+</form>
+
+<div class="card glass">
+  <table>
+    <thead><tr><th>Applicant</th><th>Class</th><th>Guardian</th><th>Phone</th><th>Status</th><th></th></tr></thead>
+    <tbody>
+    {% for a in page %}
+      <tr>
+        <td>{{ a.applicant_name }}</td><td>{{ a.class_applied.name }}</td>
+        <td>{{ a.guardian_name }}</td><td>{{ a.guardian_phone }}</td>
+        <td><span class="badge">{{ a.get_status_display }}</span></td>
+        <td class="actions">
+          {% if erp_perms.admissions_manage and a.status != "enrolled" %}
+          <form method="post" action="{% url 'students:application_status' a.pk %}" class="inline">
+            {% csrf_token %}
+            <select name="status" style="width:auto;margin:0">
+              {% for value, label in target_choices %}<option value="{{ value }}">{{ label }}</option>{% endfor %}
+            </select>
+            <button class="btn" type="submit">Set</button>
+          </form>
+          {% endif %}
+          {% if a.status == "accepted" and erp_perms.admissions_manage and erp_perms.students_manage %}
+            <a class="btn" href="{% url 'students:application_convert' a.pk %}">Enrol</a>
+          {% endif %}
+          {% if a.student_id %}<a class="btn" href="{% url 'students:detail' a.student_id %}">Student</a>{% endif %}
+        </td>
+      </tr>
+    {% empty %}<tr><td colspan="6">No applications.</td></tr>{% endfor %}
+    </tbody>
+  </table>
+  <p>
+    {% if page.has_previous %}<a class="btn" href="?status={{ selected_status }}&page={{ page.previous_page_number }}">Previous</a>{% endif %}
+    Page {{ page.number }} of {{ page.paginator.num_pages }}
+    {% if page.has_next %}<a class="btn" href="?status={{ selected_status }}&page={{ page.next_page_number }}">Next</a>{% endif %}
+  </p>
+</div>
+{% endblock %}

@@ -1,0 +1,17 @@
+{% if state == "valid" %}
+<div style="text-align:center">
+  {% if card_school.logo %}<img src="{{ card_school.logo.url }}" alt="" style="height:48px">{% endif %}
+  <h2>{{ card_school.display_name }}</h2>
+  <p><strong style="color:#059669">&#10003; Genuine certificate</strong></p>
+  <p>{{ cert.get_kind_display }}<br>Serial no. {{ cert.serial_no }}</p>
+  <h3>{{ student_name }}</h3>
+  <p class="muted small">Issued on {{ cert.issued_on|date:"d F Y" }}. Compare these details with the paper certificate.</p>
+</div>
+{% elif state == "revoked" %}
+<h2>{{ card_school.display_name }}</h2>
+<p><strong style="color:#dc2626">&#10007; This certificate is not valid</strong></p>
+<p>It was cancelled by the school. Do not rely on it.</p>
+{% else %}
+<h2>Certificate not recognised</h2>
+<p>This code is not a certificate issued by this system. Do not rely on it.</p>
+{% endif %}

@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+{% block title %}Concessions{% endblock %}
+{% block content %}
+<h1>Concessions</h1>
+{% if form %}
+<form method="post" action="{% url 'fees:concession_add' %}" class="card glass" style="max-width:520px">
+  {% csrf_token %}
+  <strong>New concession</strong>
+  {{ form.as_p }}
+  <button class="btn primary" type="submit">Save</button>
+</form>
+{% endif %}
+<div class="card glass">
+  <table>
+    <thead><tr><th>Student</th><th>Session</th><th>Fee head</th><th>Concession</th><th>Reason</th><th></th></tr></thead>
+    <tbody>
+    {% for c in concessions %}
+      <tr>
+        <td>{{ c.student.full_name }} ({{ c.student.admission_no }})</td><td>{{ c.session.name }}</td>
+        <td>{{ c.fee_head.name }}</td>
+        <td>{{ c.value }}{% if c.kind == "percent" %}%{% endif %}</td><td>{{ c.reason }}</td>
+        <td>
+          {% if erp_perms.fees_manage %}
+          <form method="post" action="{% url 'fees:concession_delete' c.pk %}" class="inline" onsubmit="return confirm('Remove this concession?');">
+            {% csrf_token %}<button class="btn" type="submit">Remove</button>
+          </form>
+          {% endif %}
+        </td>
+      </tr>
+    {% empty %}<tr><td colspan="6">No concessions.</td></tr>{% endfor %}
+    </tbody>
+  </table>
+</div>
+<a class="btn" href="{% url 'fees:invoice_list' %}">Back</a>
+{% endblock %}

@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+{% block title %}Bus position{% endblock %}
+{% block content %}
+<h1>Bus position: {{ student.full_name }}</h1>
+<div class="card glass" style="max-width:560px">
+{% if pos.state == "live" %}
+  <p><strong>Route {{ pos.route }}</strong>: last known position at {{ pos.at|date:"H:i" }}.</p>
+  <p><a class="btn primary" href="{{ pos.maps_url }}" target="_blank" rel="noopener noreferrer">Open in maps</a></p>
+  <p class="muted small">This page checks again every 30 seconds. The position is shown only while the bus is on a trip.</p>
+  <script>setTimeout(function () { location.reload(); }, 30000);</script>
+{% elif pos.state == "waiting" %}
+  <p>The bus on route {{ pos.route }} has started its trip. Its position has not been received yet.</p>
+  <script>setTimeout(function () { location.reload(); }, 30000);</script>
+{% elif pos.state == "stale" %}
+  <p>The last position from route {{ pos.route }} was received at {{ pos.at|date:"H:i" }}, which is too old to show.</p>
+{% elif pos.state == "no_trip" %}
+  <p>The bus on route {{ pos.route }} is not on a trip right now.</p>
+{% else %}
+  <p>{{ student.first_name }} is not assigned to school transport.</p>
+{% endif %}
+  <a class="btn" href="{% url 'students:portal_child' student.pk %}">Back</a>
+</div>
+{% endblock %}

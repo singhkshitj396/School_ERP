@@ -1,0 +1,20 @@
+{% if state == "valid" %}
+<div style="text-align:center">
+  {% if card_school.logo %}<img src="{{ card_school.logo.url }}" alt="" style="height:48px">{% endif %}
+  <h2>{{ card_school.display_name }}</h2>
+  <p><strong style="color:#059669">&#10003; Valid ID card</strong></p>
+  {% if details.photo %}<img class="avatar" src="{% url 'idcards:verify_photo' token %}" alt="Photo">{% endif %}
+  <h3>{{ details.name }}</h3>
+  <p>{{ details.kind_label }}<br>{{ details.line }}</p>
+  <p class="muted small">Card {{ card.card_no }} · valid until {{ card.valid_until|date:"d M Y" }}</p>
+  <p class="muted small">Compare the photo with the person holding the card.</p>
+</div>
+{% elif state == "unknown" %}
+<h2>Card not recognised</h2>
+<p>This code is not a card issued by this system. Do not rely on it.</p>
+{% else %}
+<h2>{{ card_school.display_name }}</h2>
+<p><strong style="color:#dc2626">&#10007; This ID card is not valid</strong></p>
+<p>{% if state == "revoked" %}It was revoked or replaced by a newer card.{% elif state == "expired" %}It has expired.{% else %}The holder is no longer enrolled or employed here.{% endif %}</p>
+{% endif %}
+{% if full_url %}<p class="no-print"><a class="btn" href="{{ full_url }}">Open full record</a></p>{% endif %}

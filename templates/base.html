@@ -1,0 +1,144 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en" data-theme="{{ theme_default }}">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}{{ brand_name }}{% endblock %}</title>
+  <link rel="stylesheet" href="{% static 'css/app.css' %}">
+  {% if brand_color %}<style>:root{--accent: {{ brand_color }};}</style>{% endif %}
+  <script>
+    (function () {
+      try {
+        var t = localStorage.getItem("erp-theme");
+        if (t) document.documentElement.setAttribute("data-theme", t);
+      } catch (e) {}
+    })();
+  </script>
+</head>
+<body>
+{% if user.is_authenticated %}
+<div class="layout">
+  <aside class="sidebar glass">
+    <div class="brand">
+      {% if current_school and current_school.logo %}
+        <img src="{{ current_school.logo.url }}" alt="logo" class="brand-logo">
+      {% endif %}
+      <span>{{ brand_name }}</span>
+    </div>
+
+    <!-- NAVIGATION -->
+    <nav>
+      <a href="{% url 'dashboard:home' %}">Dashboard</a>
+      <a href="{% url 'communication:inbox' %}">Notifications{% if unread_notifications %} ({{ unread_notifications }}){% endif %}</a>
+      {% if erp_perms.students_view %}<a href="{% url 'students:list' %}">Students</a>{% endif %}
+      {% if erp_perms.admissions_view %}<a href="{% url 'students:application_list' %}">Admissions</a>{% endif %}
+      {% if erp_perms.students_manage %}<a href="{% url 'students:promote' %}">Promote</a>{% endif %}
+      {% if erp_perms.academics_view %}<a href="{% url 'academics:class_list' %}">Classes</a>{% endif %}
+      {% if erp_perms.academics_view %}<a href="{% url 'academics:session_list' %}">Sessions</a>{% endif %}
+      {% if erp_perms.academics_view %}<a href="{% url 'academics:timetable_home' %}">Timetable</a>{% endif %}
+      {% if erp_perms.academics_view %}<a href="{% url 'academics:my_timetable' %}">My timetable</a>{% endif %}
+      {% if erp_perms.attendance_punch %}<a href="{% url 'attendance:my_punch' %}">My attendance</a>{% endif %}
+      {% if erp_perms.attendance_mark_students %}<a href="{% url 'attendance:student_sections' %}">Mark students</a>{% endif %}
+      {% if erp_perms.attendance_view_staff %}<a href="{% url 'attendance:staff_day' %}">Staff attendance</a>{% endif %}
+      {% if erp_perms.exports_students or erp_perms.exports_staff or erp_perms.exports_results %}<a href="{% url 'exports:home' %}">Export data</a>{% endif %}
+      {% if erp_perms.imports_students or erp_perms.imports_staff %}<a href="{% url 'imports:home' %}">Import data</a>{% endif %}
+      {% if erp_perms.library_view %}<a href="{% url 'library:book_list' %}">Library books</a>{% endif %}
+      {% if erp_perms.library_circulate %}<a href="{% url 'library:circulation' %}">Issue / return</a>{% endif %}
+      {% if erp_perms.library_view %}<a href="{% url 'library:loans' %}">Library loans</a>{% endif %}
+      {% if erp_perms.transport_view %}<a href="{% url 'transport:routes' %}">Transport</a>{% endif %}
+      {% if erp_perms.transport_view %}<a href="{% url 'transport:trips' %}">Trips today</a>{% endif %}
+      {% if erp_perms.transport_view %}<a href="{% url 'transport:alerts' %}">Transport alerts</a>{% endif %}
+      {% if erp_perms.transport_drive %}<a href="{% url 'transport:drive' %}">My trip</a>{% endif %}
+      {% if erp_perms.inventory_view %}<a href="{% url 'inventory:items' %}">Inventory</a>{% endif %}
+      {% if erp_perms.inventory_view %}<a href="{% url 'inventory:assets' %}">Assets</a>{% endif %}
+      {% if erp_perms.hostel_view %}<a href="{% url 'hostel:hostels' %}">Hostel</a>{% endif %}
+      {% if erp_perms.hostel_view %}<a href="{% url 'hostel:allocations' %}">Hostel residents</a>{% endif %}
+      {% if erp_perms.certificates_view %}<a href="{% url 'certificates:list' %}">Certificates</a>{% endif %}
+      {% if erp_perms.reports_attendance %}<a href="{% url 'reports:attendance_register' %}">Attendance register</a>{% endif %}
+      {% if erp_perms.reports_attendance %}<a href="{% url 'reports:low_attendance' %}">Low attendance</a>{% endif %}
+      {% if erp_perms.students_change_status %}<a href="{% url 'reports:graduate' %}">Graduate a class</a>{% endif %}
+      {% if erp_perms.idcards_view %}<a href="{% url 'idcards:list' %}">ID cards</a>{% endif %}
+      {% if erp_perms.attendance_view_staff %}<a href="{% url 'attendance:punch_log' %}">Punch log</a>{% endif %}
+      {% if erp_perms.attendance_manage %}<a href="{% url 'attendance:zone_list' %}">Campus zones</a>{% endif %}
+      {% if erp_perms.biometrics_view %}<a href="{% url 'biometrics:device_list' %}">Kiosk devices</a>{% endif %}
+      {% if erp_perms.biometrics_view %}<a href="{% url 'biometrics:template_list' %}">Enrolled faces</a>{% endif %}
+      {% if erp_perms.biometrics_view %}<a href="{% url 'biometrics:student_template_list' %}">Student faces</a>{% endif %}
+      {% if erp_perms.biometrics_reports %}<a href="{% url 'biometrics:anomalies' %}">Punch anomalies</a>{% endif %}
+      {% if erp_perms.exams_view %}<a href="{% url 'exams:list' %}">Exams</a>{% endif %}
+      {% if erp_perms.exams_view %}<a href="{% url 'exams:grade_list' %}">Grade scale</a>{% endif %}
+      {% if erp_perms.fees_view %}<a href="{% url 'fees:invoice_list' %}">Fees</a>{% endif %}
+      {% if erp_perms.fees_view %}<a href="{% url 'fees:online_list' %}">Online payments</a>{% endif %}      
+      {% if erp_perms.communication_fee_reminders %}<a href="{% url 'communication:fee_reminders' %}">Fee reminders</a>{% endif %}
+      {% if erp_perms.communication_announce %}<a href="{% url 'communication:announce' %}">New announcement</a>{% endif %}
+      {% if erp_perms.communication_view %}<a href="{% url 'communication:announcements' %}">Announcements</a>{% endif %}
+      {% if erp_perms.communication_view %}<a href="{% url 'communication:log' %}">Message log</a>{% endif %}
+      {% if erp_perms.hr_self %}<a href="{% url 'hr:my_leave' %}">My leave</a>{% endif %}
+      {% if erp_perms.hr_self %}<a href="{% url 'hr:my_payslips' %}">My payslips</a>{% endif %}
+      {% if erp_perms.hr_approve_leave %}<a href="{% url 'hr:leave_requests' %}">Leave requests</a>{% endif %}
+      {% if erp_perms.hr_view %}<a href="{% url 'hr:staff_list' %}">Staff</a>{% endif %}
+      {% if erp_perms.hr_view %}<a href="{% url 'hr:holidays' %}">Holidays</a>{% endif %}
+      {% if erp_perms.hr_view %}<a href="{% url 'hr:leave_types' %}">Leave types</a>{% endif %}
+      {% if erp_perms.hr_payroll %}<a href="{% url 'hr:payroll' %}">Payroll</a>{% endif %}
+      {% if erp_perms.hr_payroll %}<a href="{% url 'hr:payroll_settings' %}">Payroll settings</a>{% endif %}
+      {% if erp_perms.settings_manage or erp_perms.academics_manage or erp_perms.fees_manage or erp_perms.attendance_manage or erp_perms.hr_payroll %}<a href="{% url 'schoolsettings:hub' %}">Settings</a>{% endif %}
+      {% if user.is_superuser %}<a href="{% url 'licensing:licenses' %}">Licenses</a>{% endif %}
+      {% if erp_perms.portal_view_children %}<a href="{% url 'students:portal_children' %}">My children</a>{% endif %}
+      {% if erp_perms.accounts_view_users %}<a href="{% url 'accounts:user_list' %}">Users</a>{% endif %}
+      {% if erp_perms.accounts_manage_roles %}<a href="{% url 'accounts:role_list' %}">Roles</a>{% endif %}
+      {% if erp_perms.audit_view %}<a href="{% url 'audit:list' %}">Audit log</a>{% endif %}
+      {% if user.is_staff %}<a href="{% url 'admin:index' %}">Admin Panel</a>{% endif %}
+    </nav>
+  </aside>
+  <main class="content">
+    <header class="topbar glass">
+      <div>
+        {% if user.is_superuser %}
+        <form method="post" action="{% url 'dashboard:switch_school' %}" class="inline">
+          {% csrf_token %}
+          <select name="school_id" onchange="this.form.submit()">
+            <option value="">All schools (platform view)</option>
+            {% for s in all_schools %}
+              <option value="{{ s.pk }}" {% if current_school and current_school.pk == s.pk %}selected{% endif %}>{{ s.name }}</option>
+            {% endfor %}
+          </select>
+        </form>
+        {% elif current_school %}
+          <strong>{{ current_school.name }}</strong>
+        {% endif %}
+      </div>
+      <div class="topbar-right">
+        <select id="theme-select" aria-label="Theme">
+          <option value="royal-blue">Royal Blue</option>
+          <option value="midnight-dark">Midnight Dark</option>
+          <option value="emerald-glass">Emerald Glass</option>
+          <option value="cyber-cyan">Cyber Cyan</option>
+        </select>
+        <span>{{ user.get_username }}</span>
+        <form method="post" action="{% url 'accounts:logout' %}" class="inline">
+          {% csrf_token %}<button type="submit" class="btn">Logout</button>
+        </form>
+      </div>
+    </header>
+    {% if messages %}
+      {% for m in messages %}<div class="alert">{{ m }}</div>{% endfor %}
+    {% endif %}
+    {% block content %}{% endblock %}
+  </main>
+</div>
+<script>
+  (function () {
+    var sel = document.getElementById("theme-select");
+    if (!sel) return;
+    sel.value = document.documentElement.getAttribute("data-theme");
+    sel.addEventListener("change", function () {
+      document.documentElement.setAttribute("data-theme", sel.value);
+      try { localStorage.setItem("erp-theme", sel.value); } catch (e) {}
+    });
+  })();
+</script>
+{% else %}
+  {% block auth_content %}{% endblock %}
+{% endif %}
+</body>
+</html>

@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% block title %}Mark students{% endblock %}
+{% block content %}
+<h1>Mark student attendance</h1>
+<div class="card glass">
+  <table>
+    <thead><tr><th>Section</th><th></th></tr></thead>
+    <tbody>
+    {% for s in sections %}
+      <tr><td>{{ s }}</td><td><a class="btn" href="{% url 'attendance:student_mark' s.pk %}">Open</a></td></tr>
+    {% empty %}<tr><td colspan="2">No sections available to you. Teachers see sections where they are assigned a subject.</td></tr>{% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

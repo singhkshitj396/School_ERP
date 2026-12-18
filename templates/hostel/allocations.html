@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+{% block title %}Hostel residents{% endblock %}
+{% block content %}
+<h1>Hostel residents</h1>
+<p>{% if can_allocate %}<a class="btn" href="{% url 'hostel:allocate' %}">Allocate a student</a>{% endif %}
+  <a class="btn" href="{% url 'hostel:hostels' %}">Hostels</a></p>
+<form method="get" class="card glass filters">
+  <select name="status">
+    <option value="open" {% if status == "open" %}selected{% endif %}>Current residents</option>
+    <option value="past" {% if status == "past" %}selected{% endif %}>Past residents</option>
+    <option value="all" {% if status == "all" %}selected{% endif %}>All</option></select>
+  <input type="text" name="q" value="{{ q }}" placeholder="Student, admission no, room or hostel">
+  <button class="btn" type="submit">Filter</button>
+</form>
+<div class="card glass" style="overflow-x:auto">
+  <table>
+    <thead><tr><th>Student</th><th>Hostel / room</th><th>From</th><th>To</th><th>Reason</th></tr></thead>
+    <tbody>
+    {% for a in page %}
+      <tr><td>{{ a.student.full_name }} ({{ a.student.admission_no }})
+          {% if not a.end_date and a.student.status != "enrolled" %}<span class="badge">Not enrolled</span>{% endif %}</td>
+        <td>{{ a.room }}</td><td>{{ a.start_date }}</td><td>{{ a.end_date|default_if_none:"" }}</td><td>{{ a.vacate_reason }}</td></tr>
+    {% empty %}<tr><td colspan="5">No records.</td></tr>{% endfor %}
+    </tbody>
+  </table>
+  <p>
+    {% if page.has_previous %}<a class="btn" href="?{{ qs_params }}&page={{ page.previous_page_number }}">Previous</a>{% endif %}
+    Page {{ page.number }} of {{ page.paginator.num_pages }}
+    {% if page.has_next %}<a class="btn" href="?{{ qs_params }}&page={{ page.next_page_number }}">Next</a>{% endif %}
+  </p>
+</div>
+{% endblock %}

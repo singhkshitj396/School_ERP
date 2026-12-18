@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% block title %}Enter marks{% endblock %}
+{% block content %}
+<h1>Enter marks: {{ es.subject.name }} ({{ es.school_class.name }})</h1>
+<p class="muted">{{ es.exam.name }} · maximum {{ es.max_marks }}</p>
+<div class="card glass">
+  <table>
+    <thead><tr><th>Section</th><th></th></tr></thead>
+    <tbody>
+    {% for s in sections %}
+      <tr><td>{{ s }}</td><td><a class="btn" href="{% url 'exams:marks_entry' es.pk s.pk %}">Open</a></td></tr>
+    {% empty %}<tr><td colspan="2">No sections available to you. Teachers need to be assigned this subject in the section.</td></tr>{% endfor %}
+    </tbody>
+  </table>
+</div>
+<a class="btn" href="{% url 'exams:detail' es.exam_id %}">Back</a>
+{% endblock %}

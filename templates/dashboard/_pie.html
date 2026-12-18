@@ -1,0 +1,17 @@
+{% if chart.empty %}<p class="muted">No data yet.</p>{% else %}
+<div style="display:flex;gap:16px;align-items:center;flex-wrap:wrap">
+  <svg viewBox="0 0 200 200" role="img" aria-label="{{ title }}" style="width:170px;height:170px">
+    {% if chart.full %}
+      <circle cx="100" cy="100" r="90" fill="{{ chart.full_color }}"/>
+    {% else %}
+      {% for s in chart.slices %}<path d="{{ s.path }}" fill="{{ s.color }}"><title>{{ s.label }}: {{ s.display }}</title></path>{% endfor %}
+    {% endif %}
+  </svg>
+  <ul style="list-style:none;padding:0;margin:0">
+    {% for s in chart.slices %}
+    <li><span style="display:inline-block;width:10px;height:10px;border-radius:2px;background:{{ s.color }}"></span>
+        {{ s.label }}: {{ s.display }} ({{ s.pct }}%)</li>
+    {% endfor %}
+  </ul>
+</div>
+{% endif %}

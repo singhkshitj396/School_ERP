@@ -1,0 +1,52 @@
+{% extends "base.html" %}
+{% block title %}Subjects of {{ section }}{% endblock %}
+{% block content %}
+<h1>Subjects and teachers: {{ section }}</h1>
+
+{% if erp_perms.academics_manage %}
+<form method="post" action="{% url 'academics:assignment_create' section.pk %}" class="card glass" style="max-width:520px">
+  {% csrf_token %}
+  <strong>Assign a subject</strong>
+  <label>Subject</label>{{ form.subject }}
+  <label>Teacher (optional)</label>{{ form.teacher }}
+  <button class="btn primary" type="submit">Assign</button>
+</form>
+{% endif %}
+
+<div class="card glass">
+  <table>
+    <thead><tr><th>Subject</th><th>Teacher</th><th></th></tr></thead>
+    <tbody>
+    {% for a in assignments %}
+      <tr>
+        <td>{{ a.subject.name }}</td>
+        <td>
+          {% if erp_perms.academics_manage %}
+          <form method="post" action="{% url 'academics:assignment_teacher' a.pk %}" class="inline">
+            {% csrf_token %}
+            <select name="teacher" style="width:auto;margin:0">
+              <option value="">-</option>
+              {% for t in teachers %}
+                <option value="{{ t.pk }}" {% if a.teacher_id == t.pk %}selected{% endif %}>{{ t.get_full_name|default:t.username }}</option>
+              {% endfor %}
+            </select>
+            <button class="btn" type="submit">Set</button>
+          </form>
+          {% else %}{{ a.teacher.get_full_name|default:a.teacher.username|default:"-" }}{% endif %}
+        </td>
+        <td>
+          {% if erp_perms.academics_manage %}
+          <form method="post" action="{% url 'academics:assignment_delete' a.pk %}" class="inline"
+                onsubmit="return confirm('Remove this subject and its timetable slots?');">
+            {% csrf_token %}<button class="btn" type="submit">Remove</button>
+          </form>
+          {% endif %}
+        </td>
+      </tr>
+    {% empty %}<tr><td colspan="3">No subjects assigned yet.</td></tr>{% endfor %}
+    </tbody>
+  </table>
+</div>
+<a class="btn" href="{% url 'academics:section_timetable' section.pk %}">Open timetable</a>
+<a class="btn" href="{% url 'academics:timetable_home' %}">Back</a>
+{% endblock %}

@@ -1,0 +1,53 @@
+{% extends "base.html" %}
+{% block title %}Classes{% endblock %}
+{% block content %}
+<h1>Classes and sections</h1>
+
+{% if erp_perms.academics_manage and current_school %}
+<div class="cards">
+  <form method="post" action="{% url 'academics:class_create' %}" class="card glass">
+    {% csrf_token %}
+    <strong>New class</strong>
+    <input type="text" name="name" placeholder="e.g. Class 4" required>
+    <input type="number" name="display_order" value="0" min="0" required>
+    <button class="btn primary" type="submit">Add class</button>
+  </form>
+  <form method="post" action="{% url 'academics:section_create' %}" class="card glass">
+    {% csrf_token %}
+    <strong>New section</strong>
+    <select name="school_class" required>
+      {% for c in classes %}<option value="{{ c.pk }}">{{ c.name }}</option>{% endfor %}
+    </select>
+    <input type="text" name="name" placeholder="e.g. A" required>
+    <button class="btn primary" type="submit">Add section</button>
+  </form>
+</div>
+{% endif %}
+
+{% for c in classes %}
+<div class="card glass class-box">
+  <strong>{{ c.name }}</strong>
+  {% if not current_school %}<span class="muted">({{ c.school.name }})</span>{% endif %}
+  {% if erp_perms.academics_manage %}
+  <form method="post" action="{% url 'academics:class_delete' c.pk %}" class="inline"
+        onsubmit="return confirm('Delete this class?');">
+    {% csrf_token %}<button class="btn" type="submit">Delete class</button>
+  </form>
+  {% endif %}
+  <div>
+    {% for s in c.sections.all %}
+      <span class="badge">{{ s.name }}
+        {% if erp_perms.academics_manage %}
+        <form method="post" action="{% url 'academics:section_delete' s.pk %}" class="inline"
+              onsubmit="return confirm('Delete this section?');">
+          {% csrf_token %}<button class="btn" type="submit">x</button>
+        </form>
+        {% endif %}
+      </span>
+    {% empty %}<span class="muted">No sections</span>{% endfor %}
+  </div>
+</div>
+{% empty %}
+<div class="card glass">No classes yet.</div>
+{% endfor %}
+{% endblock %}

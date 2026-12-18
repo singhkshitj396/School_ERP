@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% block title %}Results {{ section }}{% endblock %}
+{% block content %}
+<h1>Results: {{ section }} <span class="muted">{{ exam.name }}</span></h1>
+<div class="card glass" style="overflow-x:auto">
+  <table>
+    <thead>
+      <tr><th>Roll</th><th>Student</th>
+      {% for es in exam_subjects %}<th>{{ es.subject.code }} /{{ es.max_marks }}</th>{% endfor %}
+      <th>Total</th><th>%</th><th>Grade</th><th>Result</th><th></th></tr>
+    </thead>
+    <tbody>
+    {% for r in results %}
+      <tr>
+        <td>{{ r.enrollment.roll_number|default_if_none:"" }}</td>
+        <td>{{ r.student.full_name }}</td>
+        {% for row in r.rows %}
+          <td>{% if row.absent %}AB{% elif row.marks is not None %}{{ row.marks }}{% else %}-{% endif %}</td>
+        {% endfor %}
+        <td>{{ r.total }} / {{ r.total_max }}</td>
+        <td>{{ r.percentage|default_if_none:"-" }}</td>
+        <td>{{ r.grade|default:"-" }}</td>
+        <td><span class="badge">{{ r.result|title }}</span></td>
+        <td><a class="btn" href="{% url 'exams:report_card' exam.pk r.student.pk %}">Report card</a></td>
+      </tr>
+    {% empty %}<tr><td colspan="9">No students enrolled in this section.</td></tr>{% endfor %}
+    </tbody>
+  </table>
+</div>
+<a class="btn" href="{% url 'exams:detail' exam.pk %}">Back</a>
+{% endblock %}

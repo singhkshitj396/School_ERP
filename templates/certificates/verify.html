@@ -1,0 +1,6 @@
+{% extends "base.html" %}
+{% block title %}Certificate verification{% endblock %}
+{% block content %}{% include "certificates/_verify_body.html" %}{% endblock %}
+{% block auth_content %}
+<div class="auth-wrap"><div class="glass auth-card" style="max-width:420px">{% include "certificates/_verify_body.html" %}</div></div>
+{% endblock %}

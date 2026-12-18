@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% block title %}Routes{% endblock %}
+{% block content %}
+<h1>Transport routes</h1>
+<p>{% if can_manage %}<a class="btn" href="{% url 'transport:route_create' %}">Add a route</a>{% endif %}
+  <a class="btn" href="{% url 'transport:vehicles' %}">Vehicles</a></p>
+<div class="card glass">
+  <table>
+    <thead><tr><th>Route</th><th>Vehicle</th><th>Driver</th><th>Stops</th><th></th></tr></thead>
+    <tbody>
+    {% for r in routes %}
+      <tr><td>{{ r.name }}{% if not r.is_active %} <span class="badge">Inactive</span>{% endif %}</td>
+        <td>{% if r.vehicle %}{{ r.vehicle.reg_no }}{% else %}-{% endif %}</td>
+        <td>{% if r.driver %}{{ r.driver.get_full_name|default:r.driver.username }}{% else %}-{% endif %}</td>
+        <td>{{ r.stop_count }}</td><td><a class="btn" href="{% url 'transport:route_detail' r.pk %}">Open</a></td></tr>
+    {% empty %}<tr><td colspan="5">No routes yet.</td></tr>{% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

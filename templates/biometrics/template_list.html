@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+{% block title %}Enrolled faces{% endblock %}
+{% block content %}
+<h1>Enrolled faces</h1>
+<p class="muted">Only encrypted numeric templates are stored, never photos.</p>
+<div class="card glass">
+  <table>
+    <thead><tr><th>User</th><th>Templates</th><th>Model</th><th>Consent recorded</th><th></th></tr></thead>
+    <tbody>
+    {% for r in rows %}
+      <tr>
+        <td>{{ r.user__first_name }} {{ r.user__last_name }} ({{ r.user__username }})</td>
+        <td>{{ r.count }}</td><td>{{ r.model }}</td><td>{{ r.consent|date:"Y-m-d H:i" }}</td>
+        <td>{% if can_manage %}
+          <form method="post" action="{% url 'biometrics:template_delete' r.user_id %}" class="inline"
+                onsubmit="return confirm('Delete all face data of this person?');">
+            {% csrf_token %}<button class="btn" type="submit">Delete face data</button>
+          </form>{% endif %}
+        </td>
+      </tr>
+    {% empty %}<tr><td colspan="5">No faces enrolled yet.</td></tr>{% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

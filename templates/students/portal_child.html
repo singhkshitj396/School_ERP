@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% block title %}{{ student.full_name }}{% endblock %}
+{% block content %}
+<h1>{{ student.full_name }}</h1>
+<div class="card glass">
+  {% if student.photo %}<img class="avatar" src="{% url 'students:photo' student.pk %}" alt="photo">
+  {% endif %}
+  <table>
+    <tr><th>Admission no</th><td>{{ student.admission_no }}</td></tr>
+    <tr><th>Status</th><td>{{ student.get_status_display }}</td></tr>
+    <tr><th>Class{% if session %} ({{ session.name }}){% endif %}</th>
+        <td>{% if enrollment %}{{ enrollment.school_class.name }}-{{ enrollment.section.name }}{% else %}-{% endif %}</td></tr>
+    <tr><th>Roll number</th><td>{{ enrollment.roll_number|default_if_none:"-" }}</td></tr>
+  </table>
+  <p class="muted small">Attendance, results and fees appear here as those modules are added.</p>
+  <a class="btn" href="{% url 'exams:portal_results' student.pk %}">Exam results</a>
+  <a class="btn" href="{% url 'fees:portal_fees' student.pk %}">Fees</a>    
+  <a class="btn" href="{% url 'transport:parent_track' student.pk %}">Bus position</a>
+  <a class="btn" href="{% url 'students:portal_children' %}">Switch child</a>
+</div>
+{% endblock %}

@@ -1,0 +1,84 @@
+{% extends "base.html" %}
+{% block title %}{{ student.full_name }}{% endblock %}
+{% block content %}
+<h1>{{ student.full_name }} <span class="badge">{{ student.get_status_display }}</span></h1>
+<p>
+  {% if erp_perms.students_manage %}
+    <a class="btn" href="{% url 'students:edit' student.pk %}">Edit details</a>
+    <a class="btn" href="{% url 'students:enrollment_edit' student.pk %}">Change class/section</a>
+    <a class="btn" href="{% url 'students:guardian_add' student.pk %}">Add guardian</a>
+  {% endif %}
+  {% if erp_perms.students_view_personal %}<a class="btn" href="{% url 'students:records' student.pk %}">Personal records</a>{% endif %}
+  {% if erp_perms.students_change_status %}<a class="btn" href="{% url 'students:status' student.pk %}">Change status</a>{% endif %}
+  <a class="btn" href="{% url 'students:list' %}">Back</a>
+</p>
+
+<div class="card glass">
+  <!--{% if student.photo %}<img class="avatar" src="{{ student.photo.url }}" alt="photo">{% endif %}-->
+  {% if student.photo %}<img class="avatar" src="{% url 'students:photo' student.pk %}" alt="photo">{% endif %}
+  <table>
+    <tr><th>Admission no</th><td>{{ student.admission_no }}</td></tr>
+    <tr><th>Date of birth</th><td>{{ student.date_of_birth }}</td></tr>
+    <tr><th>Gender</th><td>{{ student.get_gender_display }}</td></tr>
+    <tr><th>Blood group</th><td>{{ student.blood_group|default:"-" }}</td></tr>
+    <tr><th>Admission date</th><td>{{ student.admission_date }}</td></tr>
+    <tr><th>Address</th><td>{{ student.address|default:"-" }}</td></tr>
+    <tr><th>School</th><td>{{ student.school.name }}</td></tr>
+  </table>
+</div>
+
+<div class="card glass">
+  <h2>Enrollment history</h2>
+  <table>
+    <thead><tr><th>Session</th><th>Class</th><th>Section</th><th>Roll</th></tr></thead>
+    <tbody>
+    {% for e in enrollments %}
+      <tr><td>{{ e.session.name }}</td><td>{{ e.school_class.name }}</td><td>{{ e.section.name }}</td><td>{{ e.roll_number|default_if_none:"" }}</td></tr>
+    {% empty %}<tr><td colspan="4">No enrollments.</td></tr>{% endfor %}
+    </tbody>
+  </table>
+</div>
+
+<div class="card glass">
+  <h2>Guardians</h2>
+  <table>
+    <thead><tr><th>Name</th><th>Relation</th><th>Phone</th><th>Primary</th><th>Login</th><th></th></tr></thead>
+    <tbody>
+    {% for link in guardian_links %}
+      <tr>
+        <td>{{ link.guardian.name }}</td><td>{{ link.get_relation_display }}</td>
+        <td>{{ link.guardian.phone }}</td><td>{% if link.is_primary %}Yes{% endif %}</td>
+        <td>
+          {% if link.guardian.user_id %}Has login
+          {% elif erp_perms.accounts_manage_users %}
+            <form method="post" action="{% url 'students:guardian_create_login' link.guardian.pk %}" class="inline">
+              {% csrf_token %}<button class="btn" type="submit">Create login</button>
+            </form>
+          {% endif %}
+        </td>
+        <td>
+          {% if erp_perms.students_manage %}
+          <form method="post" action="{% url 'students:guardian_remove' link.pk %}" class="inline"
+                onsubmit="return confirm('Unlink this guardian?');">
+            {% csrf_token %}<button class="btn" type="submit">Unlink</button>
+          </form>
+          {% endif %}
+        </td>
+      </tr>
+    {% empty %}<tr><td colspan="6">No guardians linked.</td></tr>{% endfor %}
+    </tbody>
+  </table>
+</div>
+
+<div class="card glass">
+  <h2>Status history</h2>
+  <table>
+    <thead><tr><th>Date</th><th>From</th><th>To</th><th>Reason</th><th>By</th></tr></thead>
+    <tbody>
+    {% for h in history %}
+      <tr><td>{{ h.effective_date }}</td><td>{{ h.from_status|default:"-" }}</td><td>{{ h.to_status }}</td><td>{{ h.reason }}</td><td>{{ h.changed_by.username|default:"-" }}</td></tr>
+    {% empty %}<tr><td colspan="5">No history.</td></tr>{% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

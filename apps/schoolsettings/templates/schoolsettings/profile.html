@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+{% block title %}School profile{% endblock %}
+{% block content %}
+<h1>School profile</h1>
+<p class="muted">{{ school.name }} (code {{ school.code }}). The name, code, plan and subscription are managed by the platform owner.</p>
+<form method="post" enctype="multipart/form-data" class="card glass" style="max-width:640px">
+  {% csrf_token %}
+  {{ form.as_p }}
+  <button class="btn primary" type="submit">Save</button>
+  <a class="btn" href="{% url 'schoolsettings:hub' %}">Cancel</a>
+</form>
+{% endblock %}

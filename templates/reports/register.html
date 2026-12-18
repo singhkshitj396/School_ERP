@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% block title %}Attendance register{% endblock %}
+{% block content %}
+<h1>Attendance register</h1>
+<form method="get" class="card glass filters">
+  <select name="section" required><option value="">Choose class and section</option>
+    {% for s in sections %}<option value="{{ s.pk }}" {% if section and s.pk == section.pk %}selected{% endif %}>{{ s.school_class.name }}-{{ s.name }}</option>{% endfor %}</select>
+  <input type="month" name="month" value="{{ month }}">
+  <label>Flag below <input type="number" name="threshold" value="{{ threshold|floatformat:'-1' }}" min="1" max="100" style="width:80px">%</label>
+  <button class="btn" type="submit">Show</button>
+  {% if section %}<a class="btn" href="?{{ export_query }}&fmt=csv">CSV</a><a class="btn" href="?{{ export_query }}&fmt=xlsx">Excel</a>{% endif %}
+</form>
+{% if data %}
+<p class="muted">{{ data.days_taken }} day(s) of attendance recorded for this section in the month. The percentage is (present + late) ÷ (present + late + absent). Leave and unmarked days are not counted against a student.</p>
+<div class="card glass" style="overflow-x:auto">
+  <table>
+    <thead><tr><th>Roll</th><th>Student</th><th>Adm. no</th><th>Present</th><th>Late</th><th>Absent</th><th>Leave</th><th>Not marked</th><th>%</th></tr></thead>
+    <tbody>
+    {% for r in data.rows %}
+      <tr><td>{{ r.roll|default_if_none:"" }}</td><td>{{ r.name }}</td><td>{{ r.adm_no }}</td><td>{{ r.present }}</td><td>{{ r.late }}</td>
+        <td>{{ r.absent }}</td><td>{{ r.leave }}</td><td>{{ r.not_marked }}</td>
+        <td>{% if r.pct is None %}-{% else %}{{ r.pct }}{% endif %}{% if r.low %} <span class="badge">Low</span>{% endif %}</td></tr>
+    {% empty %}<tr><td colspan="9">No enrolled students in this section.</td></tr>{% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endif %}
+{% endblock %}

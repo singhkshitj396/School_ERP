@@ -1,0 +1,98 @@
+{% extends "base.html" %}
+{% block title %}My trip{% endblock %}
+{% block content %}
+<h1>My trip</h1>
+{% if not route %}
+  <div class="alert">No route is assigned to you. Ask the transport manager.</div>
+{% else %}
+<p>Route <strong>{{ route.name }}</strong>{% if route.vehicle %} · Vehicle {{ route.vehicle.reg_no }}{% endif %}</p>
+
+{% if not active %}
+<div class="card glass">
+  {% if can_start %}
+  <form method="post" action="{% url 'transport:drive_start' %}">{% csrf_token %}
+    {% for value, label in can_start %}<button class="btn primary" type="submit" name="kind" value="{{ value }}" style="width:auto">Start: {{ label }}</button> {% endfor %}
+  </form>
+  {% else %}<p>Both trips for today are done.</p>{% endif %}
+</div>
+{% else %}
+<div class="card glass">
+  <p>Running: <strong>{{ active.get_kind_display }}</strong>, started {{ active.started_at|date:"H:i" }}</p>
+  <button class="btn" id="track-btn" type="button">Start sharing location</button> <span id="track-status" class="muted small"></span>
+  <form id="ping-form" style="display:none">{% csrf_token %}</form>
+  <form method="post" action="{% url 'transport:drive_end' active.pk %}" onsubmit="return confirm('End this trip?');" style="margin-top:8px">{% csrf_token %}
+    <button class="btn" type="submit">End trip</button></form>
+</div>
+<div class="card glass" style="overflow-x:auto">
+  <h2>Students</h2>
+  <table>
+    <thead><tr><th>Stop</th><th>Student</th><th>Status</th><th></th></tr></thead>
+    <tbody>
+    {% for s in board %}
+      <tr><td>{{ s.stop_order }}. {{ s.stop }}</td><td>{{ s.name }}</td>
+        <td>{% if s.boarded is True %}Boarded{% elif s.boarded is False %}Not boarded{% else %}-{% endif %}</td>
+        <td class="actions">
+          <form method="post" action="{% url 'transport:drive_board' active.pk %}" class="inline">{% csrf_token %}<input type="hidden" name="student_id" value="{{ s.student_id }}">
+            <button class="btn" type="submit" name="boarded" value="1">Boarded</button>
+            <button class="btn" type="submit" name="boarded" value="0">Not boarded</button></form></td></tr>
+    {% empty %}<tr><td colspan="4">No students on this route.</td></tr>{% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endif %}
+
+<div class="card glass">
+  <h2>Emergency</h2>
+  <form method="post" action="{% url 'transport:drive_sos' %}" id="sos-form">{% csrf_token %}
+    <input type="hidden" name="trip_id" value="{{ active.pk|default:'' }}"><input type="hidden" name="lat"><input type="hidden" name="lon">
+    <input type="text" name="note" maxlength="200" placeholder="What happened? (optional)">
+    <button class="btn primary" type="submit" onclick="return confirm('Send an SOS alert to the school?');" style="width:auto">SOS</button>
+  </form>
+</div>
+{% endif %}
+
+<script>
+(function () {
+  var sos = document.getElementById("sos-form");
+  if (sos) {
+    var sent = false;
+    sos.addEventListener("submit", function (e) {
+      if (sent || !navigator.geolocation) { return; }
+      e.preventDefault();
+      function go() { sent = true; sos.submit(); }
+      navigator.geolocation.getCurrentPosition(function (p) {
+        sos.lat.value = p.coords.latitude; sos.lon.value = p.coords.longitude; go();
+      }, go, {timeout: 4000});
+    });
+  }
+  var btn = document.getElementById("track-btn");
+  if (!btn) { return; }
+  var status = document.getElementById("track-status");
+  var token = document.querySelector("#ping-form input[name=csrfmiddlewaretoken]").value;
+  var url = "{% if active %}{% url 'transport:drive_ping' active.pk %}{% endif %}";
+  var watch = null, last = 0;
+  function send(pos) {
+    var now = Date.now();
+    if (now - last < 20000) { return; }
+    last = now;
+    var fd = new FormData();
+    fd.append("lat", pos.coords.latitude);
+    fd.append("lon", pos.coords.longitude);
+    fetch(url, {method: "POST", headers: {"X-CSRFToken": token}, body: fd, credentials: "same-origin"})
+      .then(function (r) { status.textContent = r.ok ? "Location sent at " + new Date().toLocaleTimeString() : "Could not send location."; })
+      .catch(function () { status.textContent = "Network problem. Will retry."; });
+  }
+  btn.addEventListener("click", function () {
+    if (watch !== null) {
+      navigator.geolocation.clearWatch(watch); watch = null;
+      btn.textContent = "Start sharing location"; status.textContent = "Stopped."; return;
+    }
+    if (!navigator.geolocation) { status.textContent = "This browser cannot share location."; return; }
+    watch = navigator.geolocation.watchPosition(send, function (e) {
+      status.textContent = "Location error: " + e.message;
+    }, {enableHighAccuracy: true, maximumAge: 10000});
+    btn.textContent = "Stop sharing location"; status.textContent = "Waiting for GPS...";
+  });
+})();
+</script>
+{% endblock %}

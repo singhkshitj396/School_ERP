@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% block title %}Student faces{% endblock %}
+{% block content %}
+<h1>Enrolled student faces</h1>
+<p class="muted">Only encrypted face vectors are stored, never photos. Enrolment needs the parent's or guardian's recorded consent. Deleting removes the child from kiosk matching immediately.</p>
+<div class="card glass" style="overflow-x:auto">
+  <table>
+    <thead><tr><th>Student</th><th>Templates</th><th>Model</th><th>Consent on</th><th>Consent note</th><th></th></tr></thead>
+    <tbody>
+    {% for r in rows %}
+      <tr><td>{{ r.student__first_name }} {{ r.student__last_name }} ({{ r.student__admission_no }})</td>
+        <td>{{ r.count }}</td><td>{{ r.model }}</td><td>{{ r.consent|date:"Y-m-d H:i" }}</td><td>{{ r.note }}</td>
+        <td>{% if can_manage %}<form method="post" action="{% url 'biometrics:student_template_delete' r.student_id %}" class="inline" onsubmit="return confirm('Delete all face data of this student?');">{% csrf_token %}<button class="btn" type="submit">Delete face data</button></form>{% endif %}</td></tr>
+    {% empty %}<tr><td colspan="6">No student faces enrolled yet.</td></tr>{% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

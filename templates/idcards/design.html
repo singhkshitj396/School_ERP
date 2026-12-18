@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% block title %}ID card design{% endblock %}
+{% block content %}
+<h1>ID card design</h1>
+<p class="muted">Choose how cards look and what they show. Changes apply to the next print. Cards already printed are not affected. The QR code, card number and validity are always printed. Save first, then preview.</p>
+<p>
+  <a class="btn" href="{% url 'idcards:design_preview' %}?kind=student" target="_blank">Preview student card</a>
+  <a class="btn" href="{% url 'idcards:design_preview' %}?kind=staff" target="_blank">Preview staff card</a>
+  <a class="btn" href="{% url 'idcards:list' %}">Back to ID cards</a>
+</p>
+<form method="post" class="card glass" style="max-width:640px">
+  {% csrf_token %}
+  {{ form.as_p }}
+  <button class="btn primary" type="submit">Save design</button>
+</form>
+{% endblock %}

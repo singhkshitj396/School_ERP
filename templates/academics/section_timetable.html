@@ -1,0 +1,53 @@
+{% extends "base.html" %}
+{% block title %}Timetable {{ section }}{% endblock %}
+{% block content %}
+<h1>Timetable: {{ section }}</h1>
+
+{% if not periods %}
+  <div class="alert">No periods are defined yet. <a href="{% url 'academics:period_list' %}">Define the bell schedule</a> first.</div>
+{% endif %}
+
+{% if can_edit %}
+<form method="post" action="{% url 'academics:section_timetable_save' section.pk %}">
+  {% csrf_token %}
+{% endif %}
+<div class="card glass" style="overflow-x:auto">
+  <table>
+    <thead><tr><th>Period</th>{% for d, n in days %}<th>{{ n }}</th>{% endfor %}</tr></thead>
+    <tbody>
+    {% for row in rows %}
+      <tr>
+        <th>{{ row.period.name }}<br><span class="muted small">{{ row.period.start_time|time:"H:i" }} - {{ row.period.end_time|time:"H:i" }}</span></th>
+        {% if row.period.is_break %}
+          <td colspan="6" class="muted">Break</td>
+        {% else %}
+          {% for cell in row.cells %}
+          <td>
+            {% if can_edit %}
+            <select name="cell_{{ cell.day }}_{{ row.period.pk }}" style="min-width:120px">
+              <option value="">-</option>
+              {% for a in assignments %}
+                <option value="{{ a.pk }}" {% if a.pk == cell.entry.assignment_id %}selected{% endif %}>{{ a.subject.code }}{% if a.teacher %} - {{ a.teacher.get_full_name|default:a.teacher.username }}{% endif %}</option>
+              {% endfor %}
+            </select>
+            {% elif cell.entry %}
+              {{ cell.entry.assignment.subject.name }}
+              {% if cell.entry.assignment.teacher %}<br><span class="muted small">{{ cell.entry.assignment.teacher.get_full_name|default:cell.entry.assignment.teacher.username }}</span>{% endif %}
+            {% endif %}
+          </td>
+          {% endfor %}
+        {% endif %}
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% if can_edit %}
+  <button class="btn primary" type="submit" style="max-width:200px">Save timetable</button>
+</form>
+{% endif %}
+<p>
+  <a class="btn" href="{% url 'academics:section_subjects' section.pk %}">Subjects and teachers</a>
+  <a class="btn" href="{% url 'academics:timetable_home' %}">Back</a>
+</p>
+{% endblock %}

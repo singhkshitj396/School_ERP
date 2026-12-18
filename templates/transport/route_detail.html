@@ -1,0 +1,60 @@
+{% extends "base.html" %}
+{% block title %}{{ route.name }}{% endblock %}
+{% block content %}
+<h1>{{ route.name }}</h1>
+<p>Vehicle: {% if route.vehicle %}{{ route.vehicle.reg_no }} ({{ route.vehicle.capacity }} seats){% else %}none{% endif %}
+  · Driver: {% if route.driver %}{{ route.driver.get_full_name|default:route.driver.username }}{% else %}none{% endif %}</p>
+<p>{% if can_manage %}<a class="btn" href="{% url 'transport:route_edit' route.pk %}">Edit route</a>
+  {% if tokens_ok %}<form method="post" action="{% url 'transport:driver_token' route.pk %}" class="inline" onsubmit="return confirm('Create a new driver token?');">{% csrf_token %}<button class="btn" type="submit">Create driver app token</button></form>{% endif %}{% endif %}
+  <a class="btn" href="{% url 'transport:routes' %}">Back</a></p>
+<div class="card glass">
+  <h2>Stops</h2>
+  <table>
+    <thead><tr><th>#</th><th>Stop</th><th>Time</th><th>Pick-ups</th><th></th></tr></thead>
+    <tbody>
+    {% for s in stops %}
+      <tr><td>{{ s.order }}</td><td>{{ s.name }}</td><td>{{ s.planned_time|time:"H:i" }}</td><td>{{ s.n }}</td>
+        <td class="actions">{% if can_manage %}
+          <form method="post" action="{% url 'transport:stop_move' s.pk %}" class="inline">{% csrf_token %}<button class="btn" type="submit" name="direction" value="up">Up</button><button class="btn" type="submit" name="direction" value="down">Down</button></form>
+          <form method="post" action="{% url 'transport:stop_delete' s.pk %}" class="inline">{% csrf_token %}<button class="btn" type="submit">Remove</button></form>{% endif %}</td></tr>
+    {% empty %}<tr><td colspan="5">No stops yet.</td></tr>{% endfor %}
+    </tbody>
+  </table>
+  {% if stop_form %}<form method="post" action="{% url 'transport:stop_add' route.pk %}">{% csrf_token %}{{ stop_form.as_p }}<button class="btn" type="submit">Add stop</button></form>{% endif %}
+</div>
+<div class="card glass">
+  <h2>Students on this route</h2>
+  <table>
+    <thead><tr><th>Student</th><th>Pick-up stop</th><th>Drop stop</th><th></th></tr></thead>
+    <tbody>
+    {% for l in students %}
+      <tr><td>{{ l.student.full_name }} ({{ l.student.admission_no }})</td><td>{{ l.stop.name }}</td>
+        <td>{% if l.drop_stop %}{{ l.drop_stop.name }}{% else %}same{% endif %}</td>
+        <td>{% if can_manage %}<form method="post" action="{% url 'transport:unassign' l.pk %}" class="inline">{% csrf_token %}<button class="btn" type="submit">Remove</button></form>{% endif %}</td></tr>
+    {% empty %}<tr><td colspan="4">No students assigned.</td></tr>{% endfor %}
+    </tbody>
+  </table>
+  {% if can_manage %}
+  <form method="post" action="{% url 'transport:assign' %}" class="filters">{% csrf_token %}
+    <input type="text" name="admission_no" placeholder="Admission no" required>
+    <select name="stop" title="Pick-up stop">{% for s in stops %}<option value="{{ s.pk }}">Pick-up: {{ s.order }}. {{ s.name }}</option>{% endfor %}</select>
+    <select name="drop_stop" title="Drop stop"><option value="">Drop: same as pick-up</option>{% for s in stops %}<option value="{{ s.pk }}">Drop: {{ s.order }}. {{ s.name }}</option>{% endfor %}</select>
+    <button class="btn" type="submit">Assign (moves the student if already assigned)</button></form>
+  {% endif %}
+</div>
+{% if tokens_ok %}
+<div class="card glass">
+  <h2>Driver app tokens</h2>
+  <table>
+    <thead><tr><th>Created</th><th>Last used</th><th>Status</th><th></th></tr></thead>
+    <tbody>
+    {% for t in tokens %}
+      <tr><td>{{ t.created_at|date:"Y-m-d H:i" }}</td><td>{{ t.last_used_at|date:"Y-m-d H:i"|default:"never" }}</td>
+        <td>{% if t.is_active %}Active{% else %}Revoked{% endif %}</td>
+        <td>{% if can_manage and t.is_active %}<form method="post" action="{% url 'transport:token_revoke' t.pk %}" class="inline" onsubmit="return confirm('Revoke this token?');">{% csrf_token %}<button class="btn" type="submit">Revoke</button></form>{% endif %}</td></tr>
+    {% empty %}<tr><td colspan="4">No tokens yet.</td></tr>{% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endif %}
+{% endblock %}

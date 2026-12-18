@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+{% block title %}Fee heads{% endblock %}
+{% block content %}
+<h1>Fee heads</h1>
+{% if erp_perms.fees_manage and current_school %}
+<form method="post" action="{% url 'fees:head_create' %}" class="card glass" style="max-width:420px">
+  {% csrf_token %}
+  <strong>New fee head</strong>
+  <input type="text" name="name" placeholder="e.g. Tuition" maxlength="100" required>
+  <button class="btn primary" type="submit">Add</button>
+</form>
+{% endif %}
+<div class="card glass">
+  <table>
+    <thead><tr><th>Name</th><th>School</th><th></th></tr></thead>
+    <tbody>
+    {% for h in heads %}
+      <tr>
+        <td>{{ h.name }}</td><td>{{ h.school.name }}</td>
+        <td>
+          {% if erp_perms.fees_manage %}
+          <form method="post" action="{% url 'fees:head_delete' h.pk %}" class="inline" onsubmit="return confirm('Delete this fee head?');">
+            {% csrf_token %}<button class="btn" type="submit">Delete</button>
+          </form>
+          {% endif %}
+        </td>
+      </tr>
+    {% empty %}<tr><td colspan="3">No fee heads yet.</td></tr>{% endfor %}
+    </tbody>
+  </table>
+</div>
+<a class="btn" href="{% url 'fees:invoice_list' %}">Back</a>
+{% endblock %}

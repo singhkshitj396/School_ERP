@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% block title %}Staff attendance{% endblock %}
+{% block content %}
+<h1>Staff attendance</h1>
+<form method="get" class="card glass filters">
+  <input type="date" name="date" value="{{ day|date:'Y-m-d' }}">
+  <button class="btn" type="submit">Show</button>
+  {% if can_manage %}<a class="btn" href="{% url 'attendance:manual_punch' %}">Manual punch</a>{% endif %}
+</form>
+<div class="card glass">
+  <table>
+    <thead><tr><th>Name</th><th>Status</th><th>Late</th><th>First in</th><th>Last out</th><th>Hours</th><th>Flagged</th></tr></thead>
+    <tbody>
+    {% for r in rows %}
+      <tr>
+        <td>{{ r.user.get_full_name|default:r.user.username }}</td>
+        <td><span class="badge">{{ r.status }}</span></td>
+        <td>{% if r.late %}Late{% endif %}</td>
+        <td>{{ r.first_in|date:"H:i"|default:"-" }}</td>
+        <td>{{ r.last_out|date:"H:i"|default:"-" }}</td>
+        <td>{{ r.hours|default_if_none:"-" }}</td>
+        <td>{% if r.flagged %}Yes{% endif %}</td>
+      </tr>
+    {% empty %}<tr><td colspan="7">No staff.</td></tr>{% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

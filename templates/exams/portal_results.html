@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% block title %}Results of {{ student.full_name }}{% endblock %}
+{% block content %}
+<h1>Exam results: {{ student.full_name }}</h1>
+<div class="card glass">
+  <table>
+    <thead><tr><th>Exam</th><th>Session</th><th>Result</th><th>%</th><th>Grade</th><th></th></tr></thead>
+    <tbody>
+    {% for i in items %}
+      <tr>
+        <td>{{ i.exam.name }}</td><td>{{ i.exam.session.name }}</td>
+        <td><span class="badge">{{ i.result|title }}</span></td>
+        <td>{{ i.percentage|default_if_none:"-" }}</td><td>{{ i.grade|default:"-" }}</td>
+        <td><a class="btn" href="{% url 'exams:portal_report' student.pk i.exam.pk %}">Report card</a></td>
+      </tr>
+    {% empty %}<tr><td colspan="6">No published results yet.</td></tr>{% endfor %}
+    </tbody>
+  </table>
+</div>
+<a class="btn" href="{% url 'students:portal_child' student.pk %}">Back</a>
+{% endblock %}

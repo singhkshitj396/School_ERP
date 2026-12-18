@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% block title %}Sign in with OTP{% endblock %}
+{% block auth_content %}
+<div class="auth-wrap">
+  <form method="post" class="glass auth-card">
+    {% csrf_token %}
+    <h1>One-time code</h1>
+    <p class="muted">Enter your registered phone number or email.</p>
+    {% for m in messages %}<div class="alert">{{ m }}</div>{% endfor %}
+    {% for e in form.non_field_errors %}<div class="alert">{{ e }}</div>{% endfor %}
+    {% for e in form.identifier.errors %}<div class="alert">{{ e }}</div>{% endfor %}
+    <input type="text" name="identifier" value="{{ form.identifier.value|default:'' }}" required autofocus>
+    <button type="submit" class="btn primary">Send code</button>
+    <p class="small"><a href="{% url 'accounts:login' %}">Back to password login</a></p>
+  </form>
+</div>
+{% endblock %}

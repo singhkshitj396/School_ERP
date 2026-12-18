@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+{% block title %}Graduate a class{% endblock %}
+{% block content %}
+<h1>Graduate a class</h1>
+<p class="muted">Moves every currently enrolled student of a class to <strong>Alumni</strong> for the current session ({{ session.name|default:"none set" }}). Alumni can't be moved back. Do this once, after the final results.</p>
+<div class="card glass">
+  <table>
+    <thead><tr><th>Class</th><th>Enrolled students</th><th></th></tr></thead>
+    <tbody>
+    {% for c, n in classes %}
+      <tr><td>{{ c.name }}</td><td>{{ n }}</td><td>{% if n %}<a class="btn" href="?cls={{ c.pk }}">Choose</a>{% endif %}</td></tr>
+    {% empty %}<tr><td colspan="3">No classes.</td></tr>{% endfor %}
+    </tbody>
+  </table>
+</div>
+{% if selected and preview %}
+<form method="post" action="{% url 'reports:graduate_run' %}" class="card glass" style="max-width:600px">
+  {% csrf_token %}
+  <input type="hidden" name="cls" value="{{ selected.pk }}">
+  <h2>{{ selected.name }}: {{ preview.students }} student(s)</h2>
+  {% if preview.loans %}<div class="alert">{{ preview.loans }} of them still have library books out.</div>{% endif %}
+  {% if preview.unpaid %}<div class="alert">{{ preview.unpaid }} of them have unpaid fee invoices.</div>{% endif %}
+  <p class="muted small">These are warnings only. Graduating does not clear dues.</p>
+  <label>Reason</label>
+  <input type="text" name="reason" value="Completed the final class" maxlength="200" required>
+  <label><input type="checkbox" name="cleanup" checked> Also clean up: vacate hostel beds ({{ preview.hostel }}), remove from transport ({{ preview.transport }}), revoke ID cards</label>
+  <label>Type the class name <strong>{{ selected.name }}</strong> to confirm</label>
+  <input type="text" name="confirm" autocomplete="off" required>
+  <button class="btn primary" type="submit" onclick="return confirm('Move these students to Alumni? This cannot be undone.');">Graduate {{ preview.students }} student(s)</button>
+</form>
+{% endif %}
+{% endblock %}

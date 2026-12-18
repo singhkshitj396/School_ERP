@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% block title %}Attendance {{ section }}{% endblock %}
+{% block content %}
+<h1>Attendance: {{ section }}</h1>
+<form method="get" class="card glass filters">
+  <input type="date" name="date" value="{{ day|date:'Y-m-d' }}" max="{{ today|date:'Y-m-d' }}">
+  <button class="btn" type="submit">Load date</button>
+</form>
+<form method="post" class="card glass" style="overflow-x:auto">
+  {% csrf_token %}
+  <input type="hidden" name="date" value="{{ day|date:'Y-m-d' }}">
+  <table>
+    <thead><tr><th>Roll</th><th>Student</th>{% for v, l in statuses %}<th>{{ l }}</th>{% endfor %}</tr></thead>
+    <tbody>
+    {% for r in rows %}
+      <tr>
+        <td>{{ r.enrollment.roll_number|default_if_none:"" }}</td>
+        <td>{{ r.enrollment.student.full_name }}</td>
+        {% for v, l in statuses %}
+        <td><input type="radio" name="status_{{ r.enrollment.student_id }}" value="{{ v }}"
+              {% if r.current == v %}checked{% elif not r.current and v == "present" %}checked{% endif %}></td>
+        {% endfor %}
+      </tr>
+    {% empty %}<tr><td colspan="6">No enrolled students in this section for the current session.</td></tr>{% endfor %}
+    </tbody>
+  </table>
+  {% if rows %}<p class="muted small">Unmarked students are pre-selected as Present. Saving records exactly what you see.</p>
+  <button class="btn primary" type="submit" style="max-width:200px">Save attendance</button>{% endif %}
+</form>
+<a class="btn" href="{% url 'attendance:student_sections' %}">Back</a>
+{% endblock %}

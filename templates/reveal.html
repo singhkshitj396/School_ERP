@@ -1,0 +1,11 @@
+{% extends "base.html" %}
+{% block title %}{{ label }}{% endblock %}
+{% block content %}
+<h1>{{ label }}: {{ owner }}</h1>
+<div class="card glass" style="max-width:520px">
+  <p style="font-size:1.6rem;letter-spacing:.08em"><code id="secret">{{ value }}</code></p>
+  <p class="muted small">Shown only for this page view and hidden again after 60 seconds. This access is recorded in the audit log. Do not copy it into chats or emails.</p>
+  <a class="btn" href="{{ back_url }}">Back</a>
+</div>
+<script>setTimeout(function () { document.getElementById("secret").textContent = "(hidden)"; }, 60000);</script>
+{% endblock %}

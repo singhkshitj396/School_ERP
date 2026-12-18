@@ -1,0 +1,69 @@
+{% extends "base.html" %}
+{% block title %}Print ID cards{% endblock %}
+{% block content %}
+<style>
+  .idc-sheet { display: flex; flex-wrap: wrap; gap: 6mm; --fs: {{ fs }}pt; }
+  .idc-pair { display: flex; gap: 3mm; page-break-inside: avoid; break-inside: avoid; }
+  .idc { box-sizing: border-box; border: 1px solid #999; border-radius: 3mm; background: #fff; color: #111;
+         overflow: hidden; font-family: Arial, sans-serif; font-size: var(--fs);
+         -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  .idc-l .idc { width: 85.6mm; height: 54mm; }
+  .idc-p .idc { width: 54mm; height: 85.6mm; }
+  .idc-head { display: flex; align-items: center; gap: 2mm; padding: 1.5mm 3mm; height: 11mm; box-sizing: border-box; color: #fff; }
+  .idc-logo { height: 8mm; width: 8mm; object-fit: contain; background: #fff; border-radius: 1mm; }
+  .idc-school { font-weight: 700; font-size: calc(var(--fs) + 1.5pt); line-height: 1.1; }
+  .idc-body { display: flex; gap: 2.5mm; padding: 2mm 3mm; }
+  .idc-p .idc-body { flex-direction: column; align-items: center; text-align: center; }
+  .idc-photo { width: 20mm; height: 25mm; border: 1px solid #bbb; flex-shrink: 0; display: flex;
+               align-items: center; justify-content: center; overflow: hidden; font-size: 6pt; color: #777; }
+  .idc-p .idc-photo { width: 24mm; height: 30mm; }
+  .shape-rounded .idc-photo { border-radius: 3mm; }
+  .shape-circle .idc-photo { border-radius: 50%; width: 22mm; height: 22mm; }
+  .idc-p.shape-circle .idc-photo { width: 26mm; height: 26mm; }
+  .idc-photo img { width: 100%; height: 100%; object-fit: cover; }
+  .idc-name { font-weight: 700; font-size: calc(var(--fs) + 2.5pt); line-height: 1.1; }
+  .idc-role { letter-spacing: .05em; margin-bottom: 1mm; color: #444; }
+  .idc-info div { line-height: 1.35; }
+  .idc-back { display: flex; gap: 3mm; padding: 3mm; }
+  .idc-p .idc-back { flex-direction: column; align-items: center; text-align: center; padding-top: 5mm; }
+  .idc-qr { width: 30mm; height: 30mm; flex-shrink: 0; }
+  .idc-back p { margin: 0 0 1.5mm; }
+  .idc-sign { margin-top: 3mm; border-top: 1px solid #333; padding-top: 1mm; text-align: center; }
+</style>
+<p class="no-print">
+  <button class="btn" type="button" onclick="window.print()">Print</button>
+  <a class="btn" href="{{ back_url }}">Back</a>
+</p>
+<p class="muted small no-print">Print at 100% scale (no "fit to page") and enable "background graphics" so the header colour prints. Each pair is the front and back of one card.</p>
+{% if note %}<div class="alert no-print">{{ note }}</div>{% endif %}
+<div class="idc-sheet {% if design.orientation == 'portrait' %}idc-p{% else %}idc-l{% endif %} shape-{{ design.photo_shape }}">
+{% for c in cards %}
+  <div class="idc-pair">
+    <div class="idc">
+      <div class="idc-head" style="background:{{ accent }}">
+        {% if school.logo %}<img class="idc-logo" src="{{ school.logo.url }}" alt="">{% endif %}
+        <div class="idc-school">{{ school.display_name }}</div>
+      </div>
+      <div class="idc-body">
+        <div class="idc-photo">{% if c.photo %}<img src="{% url 'idcards:photo' c.card.pk %}" alt="">{% else %}No photo{% endif %}</div>
+        <div class="idc-info">
+          <div class="idc-name">{{ c.title }}</div>
+          <div class="idc-role">{{ c.role_label }}</div>
+          {% for label, value in c.rows %}<div><b>{{ label }}:</b> {{ value }}</div>{% endfor %}
+        </div>
+      </div>
+    </div>
+    <div class="idc idc-back">
+      <img class="idc-qr" src="{{ c.qr }}" alt="QR code">
+      <div>
+        <p><b>Scan to verify this card</b></p>
+        <p>Card no. {{ c.card.card_no }}<br>Issued {{ c.card.issued_on|date:"d M Y" }}<br>Valid until {{ c.card.valid_until|date:"d M Y" }}</p>
+        {% if design.show_school_contact_on_back %}<p>{{ school.display_name }}<br>{{ school.address }} {{ school.city }}<br>{{ school.phone }}</p>{% endif %}
+        {% if design.footer_text %}<p>{{ design.footer_text }}</p>{% endif %}
+        {% if design.authority_label %}<div class="idc-sign">{{ design.authority_label }}</div>{% endif %}
+      </div>
+    </div>
+  </div>
+{% endfor %}
+</div>
+{% endblock %}

@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% block title %}My children{% endblock %}
+{% block content %}
+<h1>My children</h1>
+<div class="cards">
+  {% for c in children %}
+  <a class="card glass" href="{% url 'students:portal_child' c.pk %}" style="text-decoration:none;color:inherit">
+    <strong>{{ c.full_name }}</strong>
+    <span class="muted">Admission no. {{ c.admission_no }}</span>
+    <span class="badge">{{ c.get_status_display }}</span>
+  </a>
+  {% empty %}
+  <div class="card glass">No children are linked to your account. Please contact the school office.</div>
+  {% endfor %}
+</div>
+{% endblock %}

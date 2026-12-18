@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{% block title %}Inventory{% endblock %}
+{% block content %}
+<h1>Inventory</h1>
+<p>{% if can_manage %}<a class="btn" href="{% url 'inventory:item_create' %}">Add an item</a>{% endif %}
+  <a class="btn" href="{% url 'inventory:assets' %}">Assets</a></p>
+<form method="get" class="card glass filters">
+  <input type="text" name="q" value="{{ q }}" placeholder="Name, code or category">
+  <label><input type="checkbox" name="low" value="1" {% if low %}checked{% endif %}> Low stock only</label>
+  <button class="btn" type="submit">Filter</button>
+</form>
+<div class="card glass" style="overflow-x:auto">
+  <table>
+    <thead><tr><th>Code</th><th>Name</th><th>Category</th><th>Stock</th><th>Reorder at</th><th></th></tr></thead>
+    <tbody>
+    {% for i in page %}
+      <tr><td>{{ i.code }}</td><td>{{ i.name }}{% if not i.is_active %} <span class="badge">Inactive</span>{% endif %}</td>
+        <td>{{ i.category }}</td><td>{{ i.quantity }} {{ i.unit }}{% if i.is_low %} <span class="badge">Low</span>{% endif %}</td>
+        <td>{{ i.reorder_level }}</td><td><a class="btn" href="{% url 'inventory:item_detail' i.pk %}">Open</a></td></tr>
+    {% empty %}<tr><td colspan="6">No items found.</td></tr>{% endfor %}
+    </tbody>
+  </table>
+  <p>
+    {% if page.has_previous %}<a class="btn" href="?{{ qs_params }}&page={{ page.previous_page_number }}">Previous</a>{% endif %}
+    Page {{ page.number }} of {{ page.paginator.num_pages }}
+    {% if page.has_next %}<a class="btn" href="?{{ qs_params }}&page={{ page.next_page_number }}">Next</a>{% endif %}
+  </p>
+</div>
+{% endblock %}

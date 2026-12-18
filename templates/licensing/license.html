@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+{% block title %}License and subscription{% endblock %}
+{% block content %}
+<h1>License and subscription</h1>
+<div class="cards">
+  <div class="card glass"><span class="muted">Plan</span><strong>{{ school.plan.name }}</strong></div>
+  <div class="card glass"><span class="muted">Subscription ends</span><strong>{{ school.subscription_end|default:"No end date" }}</strong></div>
+  <div class="card glass"><span class="muted">Status</span>
+    <strong>{% if info.state == "unlimited" %}No expiry{% elif info.state == "active" %}Active, {{ info.days_left }} day(s) left{% elif info.state == "grace" %}Expired (grace period){% elif info.state == "inactive" %}Inactive{% else %}Expired{% endif %}</strong></div>
+</div>
+{% if info.state == "expired" or info.state == "grace" %}
+<div class="alert">Your subscription has ended. Enter a new license key below to continue.</div>
+{% endif %}
+{% if info.state != "unlimited" and info.state != "inactive" %}
+<form method="post" action="{% url 'licensing:redeem' %}" class="card glass" style="max-width:560px">
+  {% csrf_token %}
+  <strong>Enter a license key</strong>
+  <p class="muted small">The days on the key are added to your subscription. Spaces, dashes and lower case do not matter.</p>
+  {{ form.as_p }}
+  <button class="btn primary" type="submit">Apply key</button>
+</form>
+{% endif %}
+<div class="card glass" style="overflow-x:auto">
+  <h2>Licenses applied to this school</h2>
+  <table>
+    <thead><tr><th>Applied</th><th>Key</th><th>Plan</th><th>Days</th><th>Covers</th></tr></thead>
+    <tbody>
+    {% for l in history %}
+      <tr><td>{{ l.redeemed_at|date:"Y-m-d" }}</td><td><code>{{ l.label }}</code></td><td>{{ l.plan.name }}</td>
+        <td>{{ l.duration_days }}</td><td>{{ l.period_start }} to {{ l.period_end }}</td></tr>
+    {% empty %}<tr><td colspan="5">No license has been applied yet.</td></tr>{% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

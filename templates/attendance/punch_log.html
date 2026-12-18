@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+{% block title %}Punch log{% endblock %}
+{% block content %}
+<h1>Punch log</h1>
+<form method="get" class="card glass filters">
+  <select name="status" onchange="this.form.submit()">
+    <option value="">All statuses</option>
+    {% for v, l in status_choices %}<option value="{{ v }}" {% if v == selected_status %}selected{% endif %}>{{ l }}</option>{% endfor %}
+  </select>
+</form>
+<div class="card glass">
+  <table>
+    <thead><tr><th>When</th><th>Person</th><th>Type</th><th>Method</th><th>Status</th><th>Note</th><th>By</th></tr></thead>
+    <tbody>
+    {% for p in page %}
+      <tr>
+        <td>{{ p.punched_at|date:"Y-m-d H:i:s" }}</td>
+        <td>{% if p.user %}{{ p.user.get_full_name|default:p.user.username }}{% else %}{{ p.student }}{% endif %}</td>
+        <td>{{ p.punch_type }}</td><td>{{ p.get_method_display }}</td>
+        <td><span class="badge">{{ p.get_status_display }}</span></td>
+        <td>{{ p.flag_reason }}{{ p.reason }}</td><td>{{ p.recorded_by.username|default:"-" }}</td>
+      </tr>
+    {% empty %}<tr><td colspan="7">No punches.</td></tr>{% endfor %}
+    </tbody>
+  </table>
+  <p>
+    {% if page.has_previous %}<a class="btn" href="?status={{ selected_status }}&page={{ page.previous_page_number }}">Previous</a>{% endif %}
+    Page {{ page.number }} of {{ page.paginator.num_pages }}
+    {% if page.has_next %}<a class="btn" href="?status={{ selected_status }}&page={{ page.next_page_number }}">Next</a>{% endif %}
+  </p>
+</div>
+{% endblock %}

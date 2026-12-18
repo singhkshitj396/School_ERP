@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% block title %}{{ role.name }} permissions{% endblock %}
+{% block content %}
+<h1>{{ role.name }}</h1>
+{% if locked %}<div class="alert">The School Admin role always has every permission and cannot be changed.</div>{% endif %}
+<form method="post">
+  {% csrf_token %}
+  {% for group, items in groups %}
+  <fieldset class="card glass">
+    <legend>{{ group }}</legend>
+    {% for code, label, checked in items %}
+      <label class="check">
+        <input type="checkbox" name="perm" value="{{ code }}" {% if checked %}checked{% endif %} {% if locked %}disabled{% endif %}>
+        {{ label }} <span class="muted small">({{ code }})</span>
+      </label>
+    {% endfor %}
+  </fieldset>
+  {% endfor %}
+  {% if not locked %}<button class="btn primary" type="submit" style="max-width:200px">Save permissions</button>{% endif %}
+  <a class="btn" href="{% url 'accounts:role_list' %}">Back</a>
+</form>
+{% endblock %}

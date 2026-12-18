@@ -1,0 +1,11 @@
+{% extends "base.html" %}
+{% block title %}Kiosk registered{% endblock %}
+{% block content %}
+<h1>Kiosk registered: {{ device.name }}</h1>
+<div class="card glass" style="max-width:640px">
+  <p>Copy this device token into the kiosk now. <strong>It is shown only once</strong> and cannot be recovered. If it is lost, register a new kiosk and disable this one.</p>
+  <p><code>{{ token }}</code></p>
+  <p class="small muted">The kiosk sends it in the <code>X-Device-Token</code> header to <code>/biometrics/api/kiosk/punch/</code>.</p>
+  <a class="btn" href="{% url 'biometrics:device_list' %}">Back</a>
+</div>
+{% endblock %}

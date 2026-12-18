@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+{% block title %}Sign in{% endblock %}
+{% block auth_content %}
+<div class="auth-wrap">
+  <form method="post" class="glass auth-card">
+    {% csrf_token %}
+    <h1>{{ brand_name }}</h1>
+    <p class="muted">Sign in to continue</p>
+    {% for m in messages %}<div class="alert">{{ m }}</div>{% endfor %}
+    {% if form.non_field_errors %}
+      <div class="alert">Invalid credentials, or the account is temporarily locked.</div>
+    {% endif %}
+    <label>Username, phone or email</label>
+    <input type="text" name="username" autofocus required>
+    <label>Password</label>
+    <input type="password" name="password" required>
+    <input type="hidden" name="next" value="{{ next }}">
+    <button type="submit" class="btn primary">Sign in</button>
+    <p class="small"><a href="{% url 'accounts:otp_request' %}">Sign in with a one-time code</a></p>
+    <p class="muted small">Fingerprint and face login arrive in Phase 2b.</p>
+  </form>
+</div>
+{% endblock %}

@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+{% block title %}Holidays{% endblock %}
+{% block content %}
+<h1>Holidays</h1>
+<p class="muted">Sunday is the fixed weekly off. Holidays here are excluded from working days and leave counts.</p>
+{% if can_manage and current_school %}
+<form method="post" action="{% url 'hr:holiday_create' %}" class="card glass" style="max-width:420px">
+  {% csrf_token %}
+  <strong>Add a holiday</strong>
+  <input type="date" name="date" required>
+  <input type="text" name="name" placeholder="Name" maxlength="100" required>
+  <button class="btn primary" type="submit">Add</button>
+</form>
+{% endif %}
+<div class="card glass">
+  <table>
+    <thead><tr><th>Date</th><th>Name</th><th>School</th><th></th></tr></thead>
+    <tbody>
+    {% for h in holidays %}
+      <tr><td>{{ h.date }}</td><td>{{ h.name }}</td><td>{{ h.school.name }}</td>
+        <td>{% if can_manage %}<form method="post" action="{% url 'hr:holiday_delete' h.pk %}" class="inline" onsubmit="return confirm('Remove this holiday?');">{% csrf_token %}<button class="btn" type="submit">Remove</button></form>{% endif %}</td></tr>
+    {% empty %}<tr><td colspan="4">No holidays yet.</td></tr>{% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

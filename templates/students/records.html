@@ -1,0 +1,75 @@
+{% extends "base.html" %}
+{% block title %}Records: {{ student.full_name }}{% endblock %}
+{% block content %}
+<h1>Personal records: {{ student.full_name }}</h1>
+<p>
+  {% if can_manage %}<a class="btn" href="{% url 'students:personal_edit' student.pk %}">Edit student details</a>
+  <a class="btn" href="{% url 'students:edit' student.pk %}">Edit basic details / photo</a>{% endif %}
+  <a class="btn" href="{% url 'students:detail' student.pk %}">Back</a>
+</p>
+
+<div class="card glass">
+  {% if student.photo %}<img class="avatar" src="{% url 'students:photo' student.pk %}" alt="photo">{% endif %}
+  {% if personal %}
+  <table>
+    <tr><th>Religion</th><td>{{ personal.religion|default:"-" }}</td><th>Category</th><td>{{ personal.get_category_display|default:"-" }}</td></tr>
+    <tr><th>Nationality</th><td>{{ personal.nationality }}</td><th>Previous school</th><td>{{ personal.previous_school|default:"-" }}</td></tr>
+    <tr><th>Medical note</th><td colspan="3">{{ personal.medical_notes|default:"-" }}</td></tr>
+    <tr><th>Aadhaar</th><td>{% if personal.aadhaar_last4 %}XXXX XXXX {{ personal.aadhaar_last4 }}
+      {% if can_reveal %}<form method="post" action="{% url 'students:reveal' 'student' student.pk 'aadhaar' %}" class="inline">{% csrf_token %}<input type="password" name="password" placeholder="Your password" required style="width:140px;margin:0"><button class="btn" type="submit">Reveal</button></form>{% endif %}{% else %}-{% endif %}</td>
+        <th>PAN</th><td>{% if personal.pan_last4 %}XXXXXX{{ personal.pan_last4 }}
+      {% if can_reveal %}<form method="post" action="{% url 'students:reveal' 'student' student.pk 'pan' %}" class="inline">{% csrf_token %}<input type="password" name="password" placeholder="Your password" required style="width:140px;margin:0"><button class="btn" type="submit">Reveal</button></form>{% endif %}{% else %}-{% endif %}</td></tr>
+  </table>
+  {% else %}<p class="muted">No extra details saved yet.</p>{% endif %}
+</div>
+
+<div class="card glass">
+  <h2>Student documents</h2>
+  <table>
+    <thead><tr><th>Type</th><th>Title</th><th>File</th><th></th></tr></thead>
+    <tbody>
+    {% for d in documents %}
+      <tr><td>{{ d.get_doc_type_display }}</td><td>{{ d.title }}</td>
+        <td><a href="{% url 'students:document_file' 'student' d.pk %}" target="_blank" rel="noopener">{{ d.original_name }}</a></td>
+        <td>{% if can_manage %}<form method="post" action="{% url 'students:document_delete' 'student' d.pk %}" class="inline" onsubmit="return confirm('Delete this document?');">{% csrf_token %}<button class="btn" type="submit">Delete</button></form>{% endif %}</td></tr>
+    {% empty %}<tr><td colspan="4">No documents.</td></tr>{% endfor %}
+    </tbody>
+  </table>
+  {% if can_manage %}
+  <form method="post" action="{% url 'students:student_document_upload' student.pk %}" enctype="multipart/form-data">{% csrf_token %}{{ student_doc_form.as_p }}<button class="btn" type="submit">Upload</button></form>
+  {% endif %}
+</div>
+
+{% for g in guardians %}
+<div class="card glass">
+  <h2>{{ g.link.get_relation_display }}: {{ g.guardian.name }}{% if g.link.is_primary %} <span class="badge">Primary</span>{% endif %}</h2>
+  {% if can_manage %}<p><a class="btn" href="{% url 'students:guardian_details_edit' g.guardian.pk %}?student={{ student.pk }}">Edit guardian details / photo</a></p>{% endif %}
+  {% if g.personal and g.personal.photo %}<img class="avatar" src="{% url 'students:guardian_photo' g.guardian.pk %}" alt="guardian photo">{% endif %}
+  <table>
+    <tr><th>Phone</th><td>{{ g.guardian.phone }}</td><th>Email</th><td>{{ g.guardian.email|default:"-" }}</td></tr>
+    <tr><th>Occupation</th><td>{{ g.guardian.occupation|default:"-" }}</td><th>Education</th><td>{{ g.personal.education|default:"-" }}</td></tr>
+    <tr><th>Annual income</th><td>{{ g.personal.annual_income|default_if_none:"-" }}</td><th>Address</th><td>{{ g.personal.address|default:"-" }}</td></tr>
+    <tr><th>Aadhaar</th><td>{% if g.personal.aadhaar_last4 %}XXXX XXXX {{ g.personal.aadhaar_last4 }}
+      {% if can_reveal %}<form method="post" action="{% url 'students:reveal' 'guardian' g.guardian.pk 'aadhaar' %}" class="inline">{% csrf_token %}<input type="hidden" name="student" value="{{ student.pk }}"><input type="password" name="password" placeholder="Your password" required style="width:140px;margin:0"><button class="btn" type="submit">Reveal</button></form>{% endif %}{% else %}-{% endif %}</td>
+        <th>PAN</th><td>{% if g.personal.pan_last4 %}XXXXXX{{ g.personal.pan_last4 }}
+      {% if can_reveal %}<form method="post" action="{% url 'students:reveal' 'guardian' g.guardian.pk 'pan' %}" class="inline">{% csrf_token %}<input type="hidden" name="student" value="{{ student.pk }}"><input type="password" name="password" placeholder="Your password" required style="width:140px;margin:0"><button class="btn" type="submit">Reveal</button></form>{% endif %}{% else %}-{% endif %}</td></tr>
+  </table>
+  <h3>Documents</h3>
+  <table>
+    <thead><tr><th>Type</th><th>Title</th><th>File</th><th></th></tr></thead>
+    <tbody>
+    {% for d in g.documents %}
+      <tr><td>{{ d.get_doc_type_display }}</td><td>{{ d.title }}</td>
+        <td><a href="{% url 'students:document_file' 'guardian' d.pk %}" target="_blank" rel="noopener">{{ d.original_name }}</a></td>
+        <td>{% if can_manage %}<form method="post" action="{% url 'students:document_delete' 'guardian' d.pk %}" class="inline" onsubmit="return confirm('Delete this document?');">{% csrf_token %}<input type="hidden" name="student" value="{{ student.pk }}"><button class="btn" type="submit">Delete</button></form>{% endif %}</td></tr>
+    {% empty %}<tr><td colspan="4">No documents.</td></tr>{% endfor %}
+    </tbody>
+  </table>
+  {% if can_manage %}
+  <form method="post" action="{% url 'students:guardian_document_upload' g.guardian.pk %}" enctype="multipart/form-data">{% csrf_token %}<input type="hidden" name="student" value="{{ student.pk }}">{{ guardian_doc_form.as_p }}<button class="btn" type="submit">Upload</button></form>
+  {% endif %}
+</div>
+{% empty %}
+<div class="card glass">No guardians linked yet. Add one from the student page.</div>
+{% endfor %}
+{% endblock %}

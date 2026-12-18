@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% block title %}Library books{% endblock %}
+{% block content %}
+<h1>Library books</h1>
+<p>{% if can_manage %}<a class="btn" href="{% url 'library:book_create' %}">Add a book</a>
+  <a class="btn" href="{% url 'library:settings' %}">Library settings</a>{% endif %}</p>
+<form method="get" class="card glass filters">
+  <input type="text" name="q" value="{{ q }}" placeholder="Title, author, ISBN or category">
+  <button class="btn" type="submit">Search</button>
+</form>
+<div class="card glass" style="overflow-x:auto">
+  <table>
+    <thead><tr><th>Title</th><th>Author</th><th>Category</th><th>Copies</th><th>Available</th><th></th></tr></thead>
+    <tbody>
+    {% for b in page %}
+      <tr><td>{{ b.title }}{% if not b.is_active %} <span class="badge">Not in circulation</span>{% endif %}</td>
+          <td>{{ b.author }}</td><td>{{ b.category }}</td><td>{{ b.total }}</td><td>{{ b.available }}</td>
+          <td><a class="btn" href="{% url 'library:book_detail' b.pk %}">Open</a></td></tr>
+    {% empty %}<tr><td colspan="6">No books found.</td></tr>{% endfor %}
+    </tbody>
+  </table>
+  <p>
+    {% if page.has_previous %}<a class="btn" href="?{{ qs_params }}&page={{ page.previous_page_number }}">Previous</a>{% endif %}
+    Page {{ page.number }} of {{ page.paginator.num_pages }}
+    {% if page.has_next %}<a class="btn" href="?{{ qs_params }}&page={{ page.next_page_number }}">Next</a>{% endif %}
+  </p>
+</div>
+{% endblock %}

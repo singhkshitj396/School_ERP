@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+{% block title %}Timetable {{ target_label }}{% endblock %}
+{% block content %}
+<h1>Timetable: {{ target_label }}</h1>
+
+{% if teachers %}
+<div class="card glass">
+  <strong>Other teachers:</strong>
+  {% for t in teachers %}
+    <a class="btn" href="{% url 'academics:teacher_timetable' t.pk %}">{{ t.get_full_name|default:t.username }}</a>
+  {% endfor %}
+</div>
+{% endif %}
+
+{% if not periods %}
+  <div class="alert">No periods are defined yet.</div>
+{% endif %}
+<div class="card glass" style="overflow-x:auto">
+  <table>
+    <thead><tr><th>Period</th>{% for d, n in days %}<th>{{ n }}</th>{% endfor %}</tr></thead>
+    <tbody>
+    {% for row in rows %}
+      <tr>
+        <th>{{ row.period.name }}<br><span class="muted small">{{ row.period.start_time|time:"H:i" }} - {{ row.period.end_time|time:"H:i" }}</span></th>
+        {% if row.period.is_break %}
+          <td colspan="6" class="muted">Break</td>
+        {% else %}
+          {% for cell in row.cells %}
+          <td>{% if cell.entry %}{{ cell.entry.assignment.subject.name }}<br><span class="muted small">{{ cell.entry.section }}</span>{% endif %}</td>
+          {% endfor %}
+        {% endif %}
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+</div>
+<a class="btn" href="{% url 'academics:timetable_home' %}">Back</a>
+{% endblock %}

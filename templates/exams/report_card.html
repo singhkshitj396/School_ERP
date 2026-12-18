@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+{% block title %}Report card {{ student.full_name }}{% endblock %}
+{% block content %}
+<p class="no-print">
+  <button class="btn" type="button" onclick="window.print()">Print / Save as PDF</button>
+  <a class="btn" href="{{ back_url }}">Back</a>
+</p>
+<div class="card glass">
+  <h1 style="text-align:center">{{ exam.school.display_name }}</h1>
+  <h2 style="text-align:center">{{ exam.name }} ({{ exam.session.name }}) - Report card</h2>
+  <table>
+    <tr><th>Student</th><td>{{ student.full_name }}</td><th>Admission no</th><td>{{ student.admission_no }}</td></tr>
+    <tr><th>Class</th><td>{{ report.enrollment.school_class.name }}-{{ report.enrollment.section.name }}</td>
+        <th>Roll no</th><td>{{ report.enrollment.roll_number|default_if_none:"-" }}</td></tr>
+    <tr><th>Date of birth</th><td>{{ student.date_of_birth }}</td><th></th><td></td></tr>
+  </table>
+  <table>
+    <thead><tr><th>Subject</th><th>Max</th><th>Marks</th><th>%</th><th>Grade</th><th>Status</th></tr></thead>
+    <tbody>
+    {% for row in report.rows %}
+      <tr>
+        <td>{{ row.exam_subject.subject.name }}</td><td>{{ row.max }}</td>
+        <td>{% if row.absent %}Absent{% elif row.marks is not None %}{{ row.marks }}{% else %}-{% endif %}</td>
+        <td>{{ row.percent|default_if_none:"-" }}</td><td>{{ row.grade|default:"-" }}</td>
+        <td>{{ row.status|title }}</td>
+      </tr>
+    {% empty %}<tr><td colspan="6">No subjects are set for this class in this exam.</td></tr>{% endfor %}
+    </tbody>
+    <tfoot>
+      <tr><th>Total</th><th>{{ report.total_max }}</th><th>{{ report.total }}</th>
+          <th>{{ report.percentage|default_if_none:"-" }}</th><th>{{ report.grade|default:"-" }}</th>
+          <th>{{ report.result|title }}</th></tr>
+    </tfoot>
+  </table>
+  {% if report.remark %}<p>Remark: {{ report.remark }}</p>{% endif %}
+  {% if report.result == "pending" %}<p class="muted">Some marks are not entered yet, so the final result is pending.</p>{% endif %}
+</div>
+{% endblock %}

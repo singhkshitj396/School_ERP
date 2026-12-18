@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+{% block title %}{{ hostel.name }}{% endblock %}
+{% block content %}
+<h1>{{ hostel.name }} <span class="badge">{{ hostel.get_kind_display }}</span>{% if not hostel.is_active %} <span class="badge">Inactive</span>{% endif %}</h1>
+<p>Warden: {% if hostel.warden %}{{ hostel.warden.get_full_name|default:hostel.warden.username }}{% else %}none{% endif %}</p>
+<p>{% if can_manage %}<a class="btn" href="{% url 'hostel:hostel_edit' hostel.pk %}">Edit</a>
+  <a class="btn" href="{% url 'hostel:room_create' hostel.pk %}">Add a room</a>{% endif %}
+  <a class="btn" href="{% url 'hostel:hostels' %}">Back</a></p>
+<div class="card glass">
+  <h2>Rooms</h2>
+  <table>
+    <thead><tr><th>Room</th><th>Beds</th><th>Occupied</th><th>Free</th><th></th></tr></thead>
+    <tbody>
+    {% for r in rooms %}
+      <tr><td>{{ r.room.number }}{% if not r.room.is_active %} <span class="badge">Inactive</span>{% endif %}</td>
+        <td>{{ r.room.capacity }}</td><td>{{ r.used }}</td><td>{{ r.free }}</td>
+        <td class="actions">{% if can_allocate and r.room.is_active %}<a class="btn" href="{% url 'hostel:allocate' %}?room={{ r.room.pk }}">Allocate</a>{% endif %}
+          {% if can_manage %}<a class="btn" href="{% url 'hostel:room_edit' r.room.pk %}">Edit</a>{% endif %}</td></tr>
+    {% empty %}<tr><td colspan="5">No rooms yet.</td></tr>{% endfor %}
+    </tbody>
+  </table>
+</div>
+<div class="card glass" style="overflow-x:auto">
+  <h2>Residents</h2>
+  <table>
+    <thead><tr><th>Student</th><th>Room</th><th>Since</th><th></th></tr></thead>
+    <tbody>
+    {% for a in residents %}
+      <tr><td>{{ a.student.full_name }} ({{ a.student.admission_no }})
+          {% if a.student.status != "enrolled" %}<span class="badge">Not enrolled</span>{% endif %}</td>
+        <td>{{ a.room.number }}</td><td>{{ a.start_date }}</td>
+        <td>{% if can_allocate %}<form method="post" action="{% url 'hostel:vacate' a.pk %}" class="inline">{% csrf_token %}
+          <input type="text" name="reason" placeholder="Reason (optional)" style="width:150px;margin:0">
+          <button class="btn" type="submit" onclick="return confirm('Vacate this room?');">Vacate</button></form>{% endif %}</td></tr>
+    {% empty %}<tr><td colspan="4">No residents.</td></tr>{% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

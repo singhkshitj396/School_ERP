@@ -1,0 +1,52 @@
+{% extends "base.html" %}
+{% block title %}Online payments{% endblock %}
+{% block content %}
+<h1>Online payments</h1>
+<div class="card glass" style="max-width:720px">
+  <strong>Gateway status</strong>
+  <p class="small">
+    {% if configured %}Razorpay keys: configured ({{ mode }} mode){% else %}Razorpay keys: not configured. Parents cannot pay online yet.{% endif %}<br>
+    Webhook secret: {% if webhook_ready %}configured{% else %}not set{% endif %}<br>
+    Webhook URL to enter in the Razorpay dashboard: <code>{{ webhook_url }}</code>
+  </p>
+</div>
+{% if review_count %}<div class="alert">{{ review_count }} payment(s) need review. The money was captured but could not be applied to the invoice. Refund or reconcile it in the Razorpay dashboard, then mark it resolved here.</div>{% endif %}
+<form method="get" class="card glass filters">
+  <select name="status" onchange="this.form.submit()">
+    <option value="">All statuses</option>
+    {% for v, l in status_choices %}<option value="{{ v }}" {% if v == selected_status %}selected{% endif %}>{{ l }}</option>{% endfor %}
+  </select>
+</form>
+<div class="card glass" style="overflow-x:auto">
+  <table>
+    <thead><tr><th>When</th><th>Invoice</th><th>Student</th><th>Amount</th><th>Status</th><th>Razorpay payment</th><th>Receipt</th><th>Note</th><th></th></tr></thead>
+    <tbody>
+    {% for o in page %}
+      <tr>
+        <td>{{ o.created_at|date:"Y-m-d H:i" }}</td>
+        <td><a href="{% url 'fees:invoice_detail' o.invoice.pk %}">{{ o.invoice.invoice_no }}</a></td>
+        <td>{{ o.invoice.student.full_name }}</td><td>{{ o.amount }}</td>
+        <td><span class="badge">{{ o.get_status_display }}</span></td>
+        <td>{{ o.razorpay_payment_id|default:"-" }}</td>
+        <td>{% if o.payment %}<a href="{% url 'fees:receipt' o.payment.pk %}">{{ o.payment.receipt_no }}</a>{% else %}-{% endif %}</td>
+        <td>{{ o.note }}</td>
+        <td>
+          {% if can_resolve and o.status == "needs_review" %}
+          <form method="post" action="{% url 'fees:online_resolve' o.pk %}" class="inline">
+            {% csrf_token %}
+            <input type="text" name="note" placeholder="How it was resolved" required style="width:200px;margin:0">
+            <button class="btn" type="submit">Resolve</button>
+          </form>
+          {% endif %}
+        </td>
+      </tr>
+    {% empty %}<tr><td colspan="9">No online payments yet.</td></tr>{% endfor %}
+    </tbody>
+  </table>
+  <p>
+    {% if page.has_previous %}<a class="btn" href="?status={{ selected_status }}&page={{ page.previous_page_number }}">Previous</a>{% endif %}
+    Page {{ page.number }} of {{ page.paginator.num_pages }}
+    {% if page.has_next %}<a class="btn" href="?status={{ selected_status }}&page={{ page.next_page_number }}">Next</a>{% endif %}
+  </p>
+</div>
+{% endblock %}

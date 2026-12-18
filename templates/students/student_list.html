@@ -1,0 +1,46 @@
+{% extends "base.html" %}
+{% block title %}Students{% endblock %}
+{% block content %}
+<h1>Students</h1>
+{% if erp_perms.students_manage %}<p><a class="btn" href="{% url 'students:new' %}">Admit student</a></p>{% endif %}
+
+<form method="get" class="card glass filters">
+  <input type="text" name="q" value="{{ q }}" placeholder="Name or admission no.">
+  <select name="status">
+    <option value="">All statuses</option>
+    {% for value, label in status_choices %}
+      <option value="{{ value }}" {% if value == selected_status %}selected{% endif %}>{{ label }}</option>
+    {% endfor %}
+  </select>
+  <select name="cls">
+    <option value="">All classes</option>
+    {% for c in classes %}
+      <option value="{{ c.pk }}" {% if c.pk|stringformat:"s" == selected_class %}selected{% endif %}>{{ c.name }}</option>
+    {% endfor %}
+  </select>
+  <button class="btn" type="submit">Filter</button>
+</form>
+
+<div class="card glass">
+  <table>
+    <thead><tr><th>Adm. no</th><th>Name</th><th>Class{% if session %} ({{ session.name }}){% endif %}</th><th>Roll</th><th>Status</th><th></th></tr></thead>
+    <tbody>
+    {% for s in page %}
+      <tr>
+        <td>{{ s.admission_no }}</td>
+        <td>{{ s.full_name }}</td>
+        <td>{% with e=s.current_enrollments.0 %}{% if e %}{{ e.school_class.name }}-{{ e.section.name }}{% endif %}{% endwith %}</td>
+        <td>{% with e=s.current_enrollments.0 %}{{ e.roll_number|default_if_none:"" }}{% endwith %}</td>
+        <td><span class="badge">{{ s.get_status_display }}</span></td>
+        <td><a class="btn" href="{% url 'students:detail' s.pk %}">Open</a></td>
+      </tr>
+    {% empty %}<tr><td colspan="6">No students found.</td></tr>{% endfor %}
+    </tbody>
+  </table>
+  <p>
+    {% if page.has_previous %}<a class="btn" href="?{{ qs_params }}&page={{ page.previous_page_number }}">Previous</a>{% endif %}
+    Page {{ page.number }} of {{ page.paginator.num_pages }}
+    {% if page.has_next %}<a class="btn" href="?{{ qs_params }}&page={{ page.next_page_number }}">Next</a>{% endif %}
+  </p>
+</div>
+{% endblock %}

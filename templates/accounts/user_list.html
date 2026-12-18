@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% block title %}Users{% endblock %}
+{% block content %}
+<h1>Users</h1>
+{% if erp_perms.accounts_manage_users %}<p><a class="btn" href="{% url 'accounts:user_create' %}">New user</a></p>{% endif %}
+<div class="card glass">
+  <table>
+    <thead><tr><th>Username</th><th>Name</th><th>Phone</th><th>Email</th><th>Role</th><th>School</th><th>Status</th><th></th></tr></thead>
+    <tbody>
+    {% for u in users %}
+      <tr>
+        <td>{{ u.username }}</td><td>{{ u.get_full_name }}</td><td>{{ u.phone|default:"" }}</td>
+        <td>{{ u.email }}</td><td>{{ u.role.name|default:"-" }}</td><td>{{ u.school.name|default:"Platform" }}</td>
+        <td>{% if u.is_active %}Active{% else %}Inactive{% endif %}{% if u.is_locked %} · Locked{% endif %}</td>
+        <td>{% if erp_perms.accounts_manage_users and not u.is_superuser %}<a class="btn" href="{% url 'accounts:user_edit' u.pk %}">Edit</a>{% endif %}</td>
+      </tr>
+    {% empty %}<tr><td colspan="8">No users.</td></tr>
+    {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

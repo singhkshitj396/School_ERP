@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+{% block title %}{{ item.name }}{% endblock %}
+{% block content %}
+<h1>{{ item.name }} <span class="muted">({{ item.code }})</span></h1>
+<p>Stock: <strong>{{ item.quantity }} {{ item.unit }}</strong>{% if item.is_low %} <span class="badge">Low</span>{% endif %}
+  · Reorder at {{ item.reorder_level }}{% if item.category %} · {{ item.category }}{% endif %}</p>
+<p>{% if can_manage %}<a class="btn" href="{% url 'inventory:item_edit' item.pk %}">Edit</a>{% endif %}
+  <a class="btn" href="{% url 'inventory:items' %}">Back</a></p>
+{% if can_stock and item.is_active %}
+<form method="post" action="{% url 'inventory:item_move' item.pk %}" class="card glass filters">
+  {% csrf_token %}
+  <select name="kind">
+    <option value="in">Stock in</option><option value="out">Stock out</option>
+    <option value="adjust">Adjustment (set counted quantity)</option>
+  </select>
+  <input type="text" name="quantity" placeholder="Quantity" inputmode="numeric" required style="width:120px">
+  <input type="text" name="note" placeholder="Note (required for adjustment)" maxlength="255">
+  <button class="btn primary" type="submit" style="width:auto">Record</button>
+</form>
+{% endif %}
+<div class="card glass" style="overflow-x:auto">
+  <h2>Movements</h2>
+  <table>
+    <thead><tr><th>When</th><th>Type</th><th>Change</th><th>Balance</th><th>Note</th><th>By</th></tr></thead>
+    <tbody>
+    {% for m in movements %}
+      <tr><td>{{ m.created_at|date:"Y-m-d H:i" }}</td><td>{{ m.get_kind_display }}</td><td>{{ m.delta }}</td>
+        <td>{{ m.balance_after }}</td><td>{{ m.note }}</td><td>{{ m.moved_by.username|default:"-" }}</td></tr>
+    {% empty %}<tr><td colspan="6">No movements yet.</td></tr>{% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% block title %}My payslips{% endblock %}
+{% block content %}
+<h1>My payslips</h1>
+<div class="card glass">
+  <table>
+    <thead><tr><th>Month</th><th>Net pay</th><th>Status</th><th></th></tr></thead>
+    <tbody>
+    {% for s in slips %}
+      <tr><td>{{ s.period_label }}</td><td>{{ s.net_pay }}</td><td><span class="badge">{{ s.get_status_display }}</span></td>
+          <td><a class="btn" href="{% url 'hr:my_payslip' s.pk %}">Open</a></td></tr>
+    {% empty %}<tr><td colspan="4">No payslips yet.</td></tr>{% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

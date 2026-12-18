@@ -1,0 +1,43 @@
+{% extends "base.html" %}
+{% block title %}My attendance{% endblock %}
+{% block content %}
+<h1>My attendance</h1>
+<form method="post" id="punch-form" class="card glass" style="max-width:420px">
+  {% csrf_token %}
+  <input type="hidden" name="lat"><input type="hidden" name="lon"><input type="hidden" name="accuracy">
+  <p>Next punch: <strong>{{ next_type }}</strong></p>
+  <button type="button" id="punch-btn" class="btn primary">Punch {{ next_type }}</button>
+  <p class="muted small" id="punch-note">Your location is read when you press the button.</p>
+</form>
+<div class="card glass">
+  <h2>Today</h2>
+  <table>
+    <thead><tr><th>Time</th><th>Type</th><th>Method</th><th>Status</th><th>Note</th></tr></thead>
+    <tbody>
+    {% for p in punches %}
+      <tr><td>{{ p.punched_at|date:"H:i:s" }}</td><td>{{ p.punch_type }}</td><td>{{ p.get_method_display }}</td>
+          <td><span class="badge">{{ p.get_status_display }}</span></td><td>{{ p.flag_reason }}{{ p.reason }}</td></tr>
+    {% empty %}<tr><td colspan="5">No punches today.</td></tr>{% endfor %}
+    </tbody>
+  </table>
+</div>
+<script>
+(function () {
+  var form = document.getElementById("punch-form");
+  var btn = document.getElementById("punch-btn");
+  var note = document.getElementById("punch-note");
+  btn.addEventListener("click", function () {
+    btn.disabled = true;
+    function send() { form.submit(); }
+    if (!navigator.geolocation) { note.textContent = "Location is not available on this device."; send(); return; }
+    note.textContent = "Getting your location...";
+    navigator.geolocation.getCurrentPosition(function (pos) {
+      form.lat.value = pos.coords.latitude;
+      form.lon.value = pos.coords.longitude;
+      form.accuracy.value = pos.coords.accuracy;
+      send();
+    }, function () { send(); }, { enableHighAccuracy: true, timeout: 15000, maximumAge: 0 });
+  });
+})();
+</script>
+{% endblock %}

@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% block title %}Leave types{% endblock %}
+{% block content %}
+<h1>Leave types</h1>
+{% if can_manage and current_school %}
+<form method="post" action="{% url 'hr:leave_type_create' %}" class="card glass" style="max-width:420px">
+  {% csrf_token %}
+  <strong>New leave type</strong>
+  <input type="text" name="name" placeholder="e.g. Casual leave" maxlength="60" required>
+  <input type="number" name="days_per_year" value="0" min="0" max="366" required>
+  <p class="muted small">Days per year (0 = unlimited).</p>
+  <label><input type="checkbox" name="is_paid" checked> Paid leave</label>
+  <button class="btn primary" type="submit">Add</button>
+</form>
+{% endif %}
+<div class="card glass">
+  <table>
+    <thead><tr><th>Name</th><th>Days per year</th><th>Paid</th><th>School</th><th></th></tr></thead>
+    <tbody>
+    {% for t in types %}
+      <tr><td>{{ t.name }}</td><td>{% if t.days_per_year %}{{ t.days_per_year }}{% else %}Unlimited{% endif %}</td>
+        <td>{% if t.is_paid %}Yes{% else %}No{% endif %}</td><td>{{ t.school.name }}</td>
+        <td>{% if can_manage %}<form method="post" action="{% url 'hr:leave_type_delete' t.pk %}" class="inline" onsubmit="return confirm('Delete this leave type?');">{% csrf_token %}<button class="btn" type="submit">Delete</button></form>{% endif %}</td></tr>
+    {% empty %}<tr><td colspan="5">No leave types yet.</td></tr>{% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% block title %}Vehicles{% endblock %}
+{% block content %}
+<h1>Vehicles</h1>
+<p>{% if can_manage %}<a class="btn" href="{% url 'transport:vehicle_create' %}">Add a vehicle</a>{% endif %}
+  <a class="btn" href="{% url 'transport:routes' %}">Routes</a></p>
+<div class="card glass" style="overflow-x:auto">
+  <table>
+    <thead><tr><th>Reg. no</th><th>Capacity</th><th>Insurance</th><th>Fitness</th><th>Permit</th><th>PUC</th><th></th></tr></thead>
+    <tbody>
+    {% for v in vehicles %}
+      <tr><td>{{ v.reg_no }}{% if not v.is_active %} <span class="badge">Inactive</span>{% endif %}</td><td>{{ v.capacity }}</td>
+        <td>{{ v.insurance_expiry|default_if_none:"-" }}</td><td>{{ v.fitness_expiry|default_if_none:"-" }}</td>
+        <td>{{ v.permit_expiry|default_if_none:"-" }}</td><td>{{ v.puc_expiry|default_if_none:"-" }}</td>
+        <td>{% if can_manage %}<a class="btn" href="{% url 'transport:vehicle_edit' v.pk %}">Edit</a>{% endif %}</td></tr>
+    {% empty %}<tr><td colspan="7">No vehicles yet.</td></tr>{% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

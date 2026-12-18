@@ -1,0 +1,10 @@
+{% extends "base.html" %}
+{% block title %}Subscription expired{% endblock %}
+{% block content %}
+<div class="card glass" style="max-width:560px">
+  <h1>Subscription expired</h1>
+  <p>The subscription of <strong>{{ school.display_name }}</strong> ended on {{ school.subscription_end }}.
+  Please ask your school administrator to renew it.</p>
+  {% if can_renew %}<a class="btn primary" href="{% url 'licensing:license' %}" style="width:auto">Enter a license key</a>{% endif %}
+</div>
+{% endblock %}

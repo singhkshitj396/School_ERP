@@ -1,0 +1,46 @@
+{% extends "base.html" %}
+{% block title %}Payslip {{ slip.period_label }}{% endblock %}
+{% block content %}
+<p class="no-print">
+  <button class="btn" type="button" onclick="window.print()">Print / Save as PDF</button>
+  <a class="btn" href="{{ back_url }}">Back</a>
+</p>
+<div class="card glass">
+  <h1 style="text-align:center">{{ slip.school.display_name }}</h1>
+  <h2 style="text-align:center">Payslip: {{ slip.period_label }} {% if slip.status == "draft" %}(DRAFT){% endif %}</h2>
+  <table>
+    <tr><th>Employee</th><td>{{ slip.user.get_full_name|default:slip.user.username }}</td><th>Code</th><td>{{ profile.employee_code|default:"-" }}</td></tr>
+    <tr><th>Designation</th><td>{{ profile.designation|default:"-" }}</td><th>Department</th><td>{{ profile.department|default:"-" }}</td></tr>
+    <tr><th>Working days</th><td>{{ slip.working_days }}</td><th>Paid days</th><td>{{ slip.paid_days }}</td></tr>
+    <tr><th>Loss of pay days</th><td>{{ slip.lop_days }}</td><th>Status</th><td>{{ slip.get_status_display }}{% if slip.paid_on %} on {{ slip.paid_on }}{% endif %}</td></tr>
+  </table>
+  <table>
+    <thead><tr><th>Earnings</th><th>Amount</th></tr></thead>
+    <tbody>
+      <tr><td>Basic</td><td>{{ slip.basic }}</td></tr>
+      {% if slip.hra %}<tr><td>HRA</td><td>{{ slip.hra }}</td></tr>{% endif %}
+      {% if slip.da %}<tr><td>DA</td><td>{{ slip.da }}</td></tr>{% endif %}
+      {% if slip.ta %}<tr><td>TA</td><td>{{ slip.ta }}</td></tr>{% endif %}
+      <tr><td>Other allowances</td><td>{{ slip.allowances }}</td></tr>
+    </tbody>
+    <tfoot><tr><th>Gross</th><th>{{ slip.gross }}</th></tr></tfoot>
+  </table>
+  <table>
+    <thead><tr><th>Deductions</th><th>Amount</th></tr></thead>
+    <tbody>
+      <tr><td>Loss of pay</td><td>{{ slip.lop_deduction }}</td></tr>
+      <tr><td>Fixed deductions</td><td>{{ slip.deductions }}</td></tr>
+      {% if slip.pf_employee %}<tr><td>Provident fund</td><td>{{ slip.pf_employee }}</td></tr>{% endif %}
+      {% if slip.esi_employee %}<tr><td>ESI</td><td>{{ slip.esi_employee }}</td></tr>{% endif %}
+      {% if slip.professional_tax %}<tr><td>Professional tax</td><td>{{ slip.professional_tax }}</td></tr>{% endif %}
+      {% if slip.tds %}<tr><td>TDS</td><td>{{ slip.tds }}</td></tr>{% endif %}
+    </tbody>
+    <tfoot><tr><th>Net pay</th><th>{{ slip.net_pay }}</th></tr></tfoot>
+  </table>
+  {% if slip.employer_pf or slip.employer_esi %}
+  <p class="muted small">Employer contributions (not deducted from pay):
+    {% if slip.employer_pf %}Provident fund {{ slip.employer_pf }}{% endif %}{% if slip.employer_pf and slip.employer_esi %}, {% endif %}{% if slip.employer_esi %}ESI {{ slip.employer_esi }}{% endif %}</p>
+  {% endif %}
+  {% if slip.payment_ref %}<p>Payment reference: {{ slip.payment_ref }}</p>{% endif %}
+</div>
+{% endblock %}

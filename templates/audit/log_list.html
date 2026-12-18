@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% block title %}Audit log{% endblock %}
+{% block content %}
+<h1>Audit log</h1>
+<form method="get" class="card glass">
+  <select name="action" onchange="this.form.submit()">
+    <option value="">All actions</option>
+    {% for a in actions %}<option value="{{ a }}" {% if a == selected_action %}selected{% endif %}>{{ a }}</option>{% endfor %}
+  </select>
+</form>
+<div class="card glass">
+  <table>
+    <thead><tr><th>When</th><th>Action</th><th>User</th><th>School</th><th>IP</th><th>Message</th></tr></thead>
+    <tbody>
+    {% for e in page %}
+      <tr>
+        <td>{{ e.created_at|date:"Y-m-d H:i:s" }}</td><td>{{ e.action }}</td>
+        <td>{{ e.username }}</td><td>{{ e.school.name|default:"-" }}</td>
+        <td>{{ e.ip_address|default:"" }}</td><td>{{ e.message }}</td>
+      </tr>
+    {% empty %}<tr><td colspan="6">No entries.</td></tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  <p>
+    {% if page.has_previous %}<a class="btn" href="?page={{ page.previous_page_number }}&action={{ selected_action }}">Previous</a>{% endif %}
+    Page {{ page.number }} of {{ page.paginator.num_pages }}
+    {% if page.has_next %}<a class="btn" href="?page={{ page.next_page_number }}&action={{ selected_action }}">Next</a>{% endif %}
+  </p>
+</div>
+{% endblock %}

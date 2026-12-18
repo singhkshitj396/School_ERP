@@ -1,0 +1,44 @@
+{% extends "base.html" %}
+{% block title %}Pay {{ invoice.invoice_no }}{% endblock %}
+{% block content %}
+<h1>Pay online</h1>
+<div class="card glass" style="max-width:520px">
+  <p>{{ student.full_name }} · {{ invoice.invoice_no }} ({{ invoice.title }})</p>
+  <p>Amount: <strong>{{ order.amount }}</strong> {{ order.currency }}</p>
+  {% if mode == "test" %}<div class="alert">Test mode: no real money is charged.</div>{% endif %}
+  <form id="callback-form" method="post" action="{% url 'fees:online_callback' %}">
+    {% csrf_token %}
+    <input type="hidden" name="razorpay_order_id">
+    <input type="hidden" name="razorpay_payment_id">
+    <input type="hidden" name="razorpay_signature">
+  </form>
+  <button class="btn primary" id="pay-btn" type="button">Pay {{ order.amount }}</button>
+  <a class="btn" href="{% url 'fees:portal_fees' student.pk %}">Cancel</a>
+  <p class="muted small">Do not close this page until you return to the fees screen.</p>
+</div>
+{{ checkout|json_script:"checkout-data" }}
+<script src="https://checkout.razorpay.com/v1/checkout.js"></script>
+<script>
+(function () {
+  var data = JSON.parse(document.getElementById("checkout-data").textContent);
+  var form = document.getElementById("callback-form");
+  document.getElementById("pay-btn").addEventListener("click", function () {
+    if (typeof Razorpay === "undefined") {
+      alert("The payment window could not be loaded. Check your internet connection.");
+      return;
+    }
+    var options = {
+      key: data.key, amount: data.amount, currency: data.currency, name: data.name,
+      description: data.description, order_id: data.order_id, prefill: data.prefill,
+      handler: function (response) {
+        form.razorpay_order_id.value = response.razorpay_order_id;
+        form.razorpay_payment_id.value = response.razorpay_payment_id;
+        form.razorpay_signature.value = response.razorpay_signature;
+        form.submit();
+      }
+    };
+    new Razorpay(options).open();
+  });
+})();
+</script>
+{% endblock %}

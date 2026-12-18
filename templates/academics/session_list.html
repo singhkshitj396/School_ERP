@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% block title %}Sessions{% endblock %}
+{% block content %}
+<h1>Academic sessions</h1>
+{% if erp_perms.academics_manage %}<p><a class="btn" href="{% url 'academics:session_create' %}">New session</a></p>{% endif %}
+<div class="card glass">
+  <table>
+    <thead><tr><th>Name</th><th>School</th><th>Start</th><th>End</th><th>Current</th><th></th></tr></thead>
+    <tbody>
+    {% for s in sessions %}
+      <tr>
+        <td>{{ s.name }}</td><td>{{ s.school.name }}</td>
+        <td>{{ s.start_date }}</td><td>{{ s.end_date }}</td>
+        <td>{% if s.is_current %}Yes{% else %}No{% endif %}</td>
+        <td>
+          {% if erp_perms.academics_manage and not s.is_current %}
+          <form method="post" action="{% url 'academics:session_set_current' s.pk %}" class="inline">
+            {% csrf_token %}<button class="btn" type="submit">Make current</button>
+          </form>
+          {% endif %}
+        </td>
+      </tr>
+    {% empty %}<tr><td colspan="6">No sessions.</td></tr>{% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

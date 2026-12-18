@@ -1,0 +1,65 @@
+{% extends "base.html" %}
+{% block title %}{{ cert.get_kind_display }} {{ cert.serial_no }}{% endblock %}
+{% block content %}
+<style>
+  @page { size: A4; margin: 18mm; }
+  .cert { background: #fff; color: #111; font-family: Georgia, "Times New Roman", serif; max-width: 190mm;
+          margin: 0 auto; padding: 12mm; border: 2px solid #333; position: relative; line-height: 1.7; }
+  .cert-head { text-align: center; border-bottom: 2px solid #333; padding-bottom: 6mm; margin-bottom: 6mm; }
+  .cert-head img { height: 22mm; }
+  .cert-head h1 { margin: 2mm 0; font-size: 20pt; }
+  .cert-title { text-align: center; font-size: 17pt; letter-spacing: .08em; text-decoration: underline; margin: 6mm 0; text-transform: uppercase; }
+  .cert-meta { display: flex; justify-content: space-between; font-size: 11pt; }
+  .cert-body p { text-align: justify; font-size: 12.5pt; }
+  .cert table { width: 100%; border-collapse: collapse; font-size: 12pt; }
+  .cert td { border: 1px solid #555; padding: 2mm 3mm; color: #111; }
+  .cert-foot { display: flex; justify-content: space-between; align-items: flex-end; margin-top: 18mm; }
+  .cert-sign { text-align: center; min-width: 60mm; border-top: 1px solid #333; padding-top: 2mm; }
+  .cert-qr { text-align: center; font-size: 8pt; }
+  .cert-qr img { width: 28mm; height: 28mm; display: block; margin: 0 auto 1mm; }
+  .cert-dup { position: absolute; top: 4mm; right: 6mm; border: 2px solid #b00; color: #b00; padding: 1mm 4mm;
+              font-weight: 700; transform: rotate(6deg); font-family: Arial, sans-serif; }
+</style>
+<p class="no-print">
+  <button class="btn" type="button" onclick="window.print()">Print / Save as PDF</button>
+  <a class="btn" href="{% url 'certificates:list' %}">Back</a>
+</p>
+<div class="cert">
+  {% if duplicate %}<div class="cert-dup">DUPLICATE COPY</div>{% endif %}
+  <div class="cert-head">
+    {% if school.logo %}<img src="{{ school.logo.url }}" alt="">{% endif %}
+    <h1>{{ school.display_name }}</h1>
+    <div>{{ school.address }} {{ school.city }} {{ school.state }} {{ school.pincode }}{% if school.phone %} · Phone: {{ school.phone }}{% endif %}</div>
+  </div>
+  <div class="cert-title">{{ cert.get_kind_display }}</div>
+  <div class="cert-meta"><span>Serial no.: <strong>{{ cert.serial_no }}</strong></span><span>Date: <strong>{{ cert.issued_on|date:"d F Y" }}</strong></span></div>
+  <div class="cert-body" style="margin-top:6mm">
+  {% if cert.kind == "bonafide" %}
+    <p>This is to certify that <strong>{{ c.name }}</strong>{% if c.parent %}, {{ c.word }} <strong>{{ c.parent }}</strong>,{% endif %} is a bonafide student of this school, studying in Class <strong>{{ c.class_label }}</strong> in the academic session <strong>{{ c.session }}</strong> (Admission No. {{ c.admission_no }}).</p>
+    {% if c.dob %}<p>As per the school records, {{ c.pronoun }} date of birth is <strong>{{ c.dob }}</strong>.</p>{% endif %}
+    <p>This certificate is issued on request for {{ cert.purpose }}.</p>
+  {% elif cert.kind == "character" %}
+    <p>This is to certify that <strong>{{ c.name }}</strong>{% if c.parent %}, {{ c.word }} <strong>{{ c.parent }}</strong>,{% endif %} is or was a student of this school, last in Class <strong>{{ c.class_label }}</strong> in the academic session <strong>{{ c.session }}</strong> (Admission No. {{ c.admission_no }}).</p>
+    <p>During the period of study at this school, {{ c.pronoun }} conduct and character have been found to be <strong>{{ cert.conduct|lower }}</strong>.</p>
+  {% else %}
+    <table>
+      <tr><td>1. Name of the pupil</td><td><strong>{{ c.name }}</strong></td></tr>
+      <tr><td>2. Father's / guardian's name</td><td>{{ c.parent }}</td></tr>
+      <tr><td>3. Mother's name</td><td>{{ c.mother }}</td></tr>
+      <tr><td>4. Date of birth</td><td>{{ c.dob }}</td></tr>
+      <tr><td>5. Admission no. and date</td><td>{{ c.admission_no }}{% if c.admission_date %}, {{ c.admission_date }}{% endif %}</td></tr>
+      <tr><td>6. Class last studied</td><td>{{ c.class_label }} ({{ c.session }})</td></tr>
+      <tr><td>7. Date of leaving</td><td>{{ cert.leaving_date|date:"d F Y" }}</td></tr>
+      <tr><td>8. Reason for leaving</td><td>{{ cert.leaving_reason }}</td></tr>
+      <tr><td>9. General conduct</td><td>{{ cert.conduct }}</td></tr>
+    </table>
+    <p style="margin-top:4mm">Certified that the above information is in accordance with the school records.</p>
+  {% endif %}
+  {% if cert.remarks %}<p>Remarks: {{ cert.remarks }}</p>{% endif %}
+  </div>
+  <div class="cert-foot">
+    <div class="cert-qr"><img src="{{ qr }}" alt="QR code">Scan to verify this certificate</div>
+    <div class="cert-sign">Principal<br>{{ school.display_name }}</div>
+  </div>
+</div>
+{% endblock %}

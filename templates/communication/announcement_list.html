@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% block title %}Announcements{% endblock %}
+{% block content %}
+<h1>Announcements</h1>
+{% if erp_perms.communication_announce %}<p><a class="btn" href="{% url 'communication:announce' %}">New announcement</a></p>{% endif %}
+<div class="card glass" style="overflow-x:auto">
+  <table>
+    <thead><tr><th>When</th><th>Title</th><th>Audience</th><th>Channels</th><th>Recipients</th><th>Sent</th><th>Failed</th><th>Skipped</th><th>By</th><th>School</th></tr></thead>
+    <tbody>
+    {% for a in page %}
+      <tr>
+        <td>{{ a.created_at|date:"Y-m-d H:i" }}</td><td>{{ a.title }}</td>
+        <td>{{ a.get_audience_display }}{% if a.school_class %} ({{ a.school_class.name }}){% endif %}</td>
+        <td>{{ a.channels|join:", " }}</td><td>{{ a.recipients_total }}</td>
+        <td>{{ a.sent_count }}</td><td>{{ a.failed_count }}</td><td>{{ a.skipped_count }}</td>
+        <td>{{ a.created_by.username|default:"-" }}</td><td>{{ a.school.name }}</td>
+      </tr>
+    {% empty %}<tr><td colspan="10">No announcements yet.</td></tr>{% endfor %}
+    </tbody>
+  </table>
+  <p>
+    {% if page.has_previous %}<a class="btn" href="?page={{ page.previous_page_number }}">Previous</a>{% endif %}
+    Page {{ page.number }} of {{ page.paginator.num_pages }}
+    {% if page.has_next %}<a class="btn" href="?page={{ page.next_page_number }}">Next</a>{% endif %}
+  </p>
+</div>
+{% endblock %}

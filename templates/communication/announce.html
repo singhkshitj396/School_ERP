@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% block title %}New announcement{% endblock %}
+{% block content %}
+<h1>New announcement</h1>
+<div class="card glass" style="max-width:560px">
+  <strong>Channel status</strong>
+  <p class="small">SMS: {% if channel_status.sms_ready %}ready{% else %}not available. {{ channel_status.sms_note }}{% endif %}<br>
+     Email: {{ channel_status.email_note }}<br>
+     In-app: only for recipients who have a login.</p>
+</div>
+<form method="post" class="card glass" style="max-width:560px">
+  {% csrf_token %}
+  {{ form.as_p }}
+  <p class="muted small">Sending is immediate and limited to 200 recipients at a time. Send by class for larger schools.</p>
+  <button class="btn primary" type="submit">Send</button>
+  <a class="btn" href="{% url 'communication:announcements' %}">Cancel</a>
+</form>
+{% endblock %}

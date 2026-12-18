@@ -1,0 +1,34 @@
+{% extends "base.html" %}
+{% block title %}Issue / return{% endblock %}
+{% block content %}
+<h1>Issue / return</h1>
+<p class="muted">Loan period: students {{ cfg.student_loan_days }} days (max {{ cfg.student_max_books }} books), staff {{ cfg.staff_loan_days }} days (max {{ cfg.staff_max_books }}). Fine: {{ cfg.fine_per_day }} per day late.
+  {% if can_manage %}<a href="{% url 'library:settings' %}">Change settings</a>{% endif %}</p>
+<div class="cards">
+  <form method="post" action="{% url 'library:issue' %}" class="card glass">
+    {% csrf_token %}
+    <strong>Issue a book</strong>
+    <input type="text" name="accession" placeholder="Accession no (e.g. ACC000001)" required autofocus>
+    <select name="kind"><option value="student">Student</option><option value="staff">Staff</option></select>
+    <input type="text" name="ident" placeholder="Admission no / employee code / username" required>
+    <button class="btn primary" type="submit">Issue</button>
+  </form>
+  <form method="post" action="{% url 'library:return' %}" class="card glass">
+    {% csrf_token %}
+    <strong>Return a book</strong>
+    <input type="text" name="accession" placeholder="Accession no" required>
+    <button class="btn primary" type="submit">Return</button>
+  </form>
+</div>
+<div class="card glass" style="overflow-x:auto">
+  <h2>Overdue ({{ overdue_total }})</h2>
+  <table>
+    <thead><tr><th>Copy</th><th>Book</th><th>Borrower</th><th>Due</th><th>Days late</th></tr></thead>
+    <tbody>
+    {% for l in overdue %}<tr><td>{{ l.copy.accession_no }}</td><td>{{ l.copy.book.title }}</td><td>{{ l.borrower_name }}</td><td>{{ l.due_date }}</td><td>{{ l.days_late }}</td></tr>
+    {% empty %}<tr><td colspan="5">Nothing is overdue.</td></tr>{% endfor %}
+    </tbody>
+  </table>
+  <a class="btn" href="{% url 'library:loans' %}?status=overdue">All overdue loans</a>
+</div>
+{% endblock %}

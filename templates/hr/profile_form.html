@@ -1,0 +1,50 @@
+{% extends "base.html" %}
+{% block title %}{{ title }}{% endblock %}
+{% block content %}
+<h1>{{ title }}</h1>
+<form method="post" enctype="multipart/form-data" class="card glass" style="max-width:560px">
+  {% csrf_token %}
+  {{ form.as_p }}
+  <div>
+    <strong>Take a photo with the camera</strong>
+    <video id="cam" autoplay playsinline style="display:none;max-width:100%"></video>
+    <canvas id="snap" style="display:none"></canvas>
+    <p>
+      <button type="button" class="btn" id="cam-start">Use camera</button>
+      <button type="button" class="btn" id="cam-shot" style="display:none">Capture</button>
+    </p>
+    <p class="muted small" id="cam-note">The camera needs https or localhost. The captured photo replaces the chosen file.</p>
+  </div>
+  <button class="btn primary" type="submit">Save</button>
+  <a class="btn" href="{% url 'hr:staff_list' %}">Cancel</a>
+</form>
+<script>
+(function () {
+  var input = document.getElementById("id_photo");
+  var video = document.getElementById("cam"), canvas = document.getElementById("snap");
+  var start = document.getElementById("cam-start"), shot = document.getElementById("cam-shot");
+  var note = document.getElementById("cam-note"), stream = null;
+  start.addEventListener("click", function () {
+    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+      note.textContent = "The camera is not available in this browser or on this address."; return;
+    }
+    navigator.mediaDevices.getUserMedia({ video: { facingMode: "user" } }).then(function (s) {
+      stream = s; video.srcObject = s; video.style.display = "block"; shot.style.display = "inline-block";
+    }).catch(function () { note.textContent = "Camera permission was denied or no camera was found."; });
+  });
+  shot.addEventListener("click", function () {
+    canvas.width = video.videoWidth; canvas.height = video.videoHeight;
+    canvas.getContext("2d").drawImage(video, 0, 0);
+    canvas.toBlob(function (blob) {
+      if (!blob) { note.textContent = "Could not capture. Try again."; return; }
+      var dt = new DataTransfer();
+      dt.items.add(new File([blob], "capture.jpg", { type: "image/jpeg" }));
+      input.files = dt.files;
+      note.textContent = "Photo captured. Press Save to keep it.";
+      if (stream) { stream.getTracks().forEach(function (t) { t.stop(); }); }
+      video.style.display = "none"; shot.style.display = "none";
+    }, "image/jpeg", 0.9);
+  });
+})();
+</script>
+{% endblock %}

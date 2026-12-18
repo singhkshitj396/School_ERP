@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+{% block title %}Trips today{% endblock %}
+{% block content %}
+<h1>Trips today ({{ today }})</h1>
+<div class="card glass" style="overflow-x:auto">
+  <table>
+    <thead><tr><th>Route</th><th>Type</th><th>Driver</th><th>Started</th><th>Ended</th><th>Students</th><th>Boarded</th><th>Not boarded</th><th>Unmarked</th><th></th></tr></thead>
+    <tbody>
+    {% for r in rows %}
+      <tr><td>{{ r.trip.route.name }}</td><td>{{ r.trip.get_kind_display }}</td>
+        <td>{{ r.trip.driver.get_full_name|default:r.trip.driver.username }}</td>
+        <td>{{ r.trip.started_at|date:"H:i" }}</td><td>{{ r.trip.ended_at|date:"H:i"|default:"running" }}</td>
+        <td>{{ r.total }}</td><td>{{ r.boarded }}</td><td>{{ r.absent }}</td><td>{{ r.unmarked }}</td>
+        <td>{% if can_apply and r.trip.kind == "morning" %}<form method="post" action="{% url 'transport:trip_apply_attendance' r.trip.pk %}" class="inline" onsubmit="return confirm('Mark every boarded student present for today? Existing marks are never changed.');">{% csrf_token %}<button class="btn" type="submit">Boarded to attendance</button></form>{% endif %}</td></tr>
+    {% empty %}<tr><td colspan="10">No trips started today.</td></tr>{% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

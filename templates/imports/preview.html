@@ -1,0 +1,64 @@
+{% extends "base.html" %}
+{% block title %}Import {{ batch.get_kind_display }}{% endblock %}
+{% block content %}
+<h1>Import {{ batch.get_kind_display|lower }}: {{ batch.filename }}</h1>
+
+{% if batch.status == "pending" %}
+  {% if batch.expired %}<div class="alert">This upload expired. Cancel it and upload the file again.</div>{% endif %}
+  <div class="cards">
+    <div class="card glass"><span class="muted">Ready to import</span><strong>{{ counts.ok }}</strong></div>
+    <div class="card glass"><span class="muted">Skipped (possible duplicates)</span><strong>{{ counts.skip }}</strong></div>
+    <div class="card glass"><span class="muted">Rows with errors</span><strong>{{ counts.error }}</strong></div>
+  </div>
+  <div class="card glass">
+    {% if counts.ok and not batch.expired %}
+    <form method="post" action="{% url 'imports:confirm' batch.pk %}" class="inline">
+      {% csrf_token %}
+      <button class="btn primary" type="submit" style="width:auto" onclick="return confirm('Import {{ counts.ok }} record(s)? This cannot be undone as a whole.');">Import {{ counts.ok }} record(s)</button>
+    </form>
+    {% else %}<span class="muted">Nothing can be imported from this file.</span>{% endif %}
+    <form method="post" action="{% url 'imports:cancel' batch.pk %}" class="inline">{% csrf_token %}<button class="btn" type="submit">Cancel</button></form>
+    {% if counts.error or counts.skip %}<p class="muted small">Rows with errors or marked as duplicates are left out. Fix them in the file and upload them again if needed.</p>{% endif %}
+  </div>
+
+  {% if problems %}
+  <div class="card glass" style="overflow-x:auto">
+    <h2>Rows that will not be imported</h2>
+    <table>
+      <thead><tr><th>Line</th><th>Row</th><th>Result</th><th>Why</th></tr></thead>
+      <tbody>
+      {% for r in problems %}
+        <tr><td>{{ r.line }}</td><td>{{ r.label }}</td><td><span class="badge">{% if r.status == "skip" %}Skipped{% else %}Error{% endif %}</span></td><td>{{ r.messages|join:" " }}</td></tr>
+      {% endfor %}
+      </tbody>
+    </table>
+    {% if more_problems %}<p class="muted small">and {{ more_problems }} more.</p>{% endif %}
+  </div>
+  {% endif %}
+
+  {% if sample %}
+  <div class="card glass" style="overflow-x:auto">
+    <h2>First rows that will be imported</h2>
+    <table>
+      <thead><tr><th>Line</th><th>Row</th></tr></thead>
+      <tbody>{% for r in sample %}<tr><td>{{ r.line }}</td><td>{{ r.label }}</td></tr>{% endfor %}</tbody>
+    </table>
+  </div>
+  {% endif %}
+
+{% elif batch.status == "done" %}
+  <div class="card glass">
+    <p><strong>{{ batch.result.created }}</strong> imported · {{ batch.result.skipped }} skipped as duplicates · {{ batch.result.errors }} rows had errors · {{ batch.result.failed_total }} failed while saving.</p>
+    {% if batch.result.failed %}
+    <table>
+      <thead><tr><th>Line</th><th>Problem</th></tr></thead>
+      <tbody>{% for line, message in batch.result.failed %}<tr><td>{{ line }}</td><td>{{ message }}</td></tr>{% endfor %}</tbody>
+    </table>
+    {% endif %}
+    <p class="muted small">The uploaded data has been deleted from the database.</p>
+  </div>
+{% else %}
+  <div class="card glass"><p>Status: {{ batch.get_status_display }}.</p></div>
+{% endif %}
+<a class="btn" href="{% url 'imports:home' %}">Back</a>
+{% endblock %}

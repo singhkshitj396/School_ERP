@@ -1,0 +1,50 @@
+{% extends "base.html" %}
+{% block title %}Payroll{% endblock %}
+{% block content %}
+<h1>Payroll</h1>
+<form method="get" class="card glass filters">
+  <select name="month">{% for n, name in month_choices %}<option value="{{ n }}" {% if n == month %}selected{% endif %}>{{ name }}</option>{% endfor %}</select>
+  <input type="number" name="year" value="{{ year }}" min="2000" max="2100" style="width:100px">
+  <button class="btn" type="submit">Show</button>
+</form>
+<div class="card glass">
+  <form method="post" action="{% url 'hr:payroll_generate' %}" class="inline">
+    {% csrf_token %}<input type="hidden" name="month" value="{{ month }}"><input type="hidden" name="year" value="{{ year }}">
+    <button class="btn primary" type="submit" style="width:auto">Generate / refresh drafts</button>
+  </form>
+  {% if has_draft %}
+  <form method="post" action="{% url 'hr:payroll_finalize' %}" class="inline" onsubmit="return confirm('Finalize all draft payslips? They can no longer be changed.');">
+    {% csrf_token %}<input type="hidden" name="month" value="{{ month }}"><input type="hidden" name="year" value="{{ year }}">
+    <button class="btn" type="submit">Finalize drafts</button>
+  </form>
+  {% endif %}
+  <p class="muted small">Only completed months can be generated. Staff with incomplete punches (IN without OUT) get no credit for that day, so fix those with a manual punch and refresh the drafts before finalizing.</p>
+</div>
+<div class="card glass" style="overflow-x:auto">
+  <table>
+    <thead><tr><th>Staff</th><th>Working days</th><th>Paid days</th><th>LOP days</th><th>Incomplete</th><th>Gross</th><th>Deductions</th><th>LOP</th><th>Net pay</th><th>Status</th><th></th></tr></thead>
+    <tbody>
+    {% for s in slips %}
+      <tr>
+        <td>{{ s.user.get_full_name|default:s.user.username }}</td><td>{{ s.working_days }}</td><td>{{ s.paid_days }}</td>
+        <td>{{ s.lop_days }}</td><td>{% if s.incomplete_days %}{{ s.incomplete_days }}{% endif %}</td>
+        <td>{{ s.gross }}</td><td>{{ s.deductions }}</td><td>{{ s.lop_deduction }}</td><td><strong>{{ s.net_pay }}</strong></td>
+        <td><span class="badge">{{ s.get_status_display }}</span></td>
+        <td class="actions">
+          <a class="btn" href="{% url 'hr:payslip_detail' s.pk %}">Open</a>
+          {% if s.status == "final" %}
+          <form method="post" action="{% url 'hr:payslip_pay' s.pk %}" class="inline">
+            {% csrf_token %}
+            <input type="date" name="paid_on" style="width:auto;margin:0">
+            <input type="text" name="reference" placeholder="Reference" style="width:130px;margin:0">
+            <button class="btn" type="submit">Mark paid</button>
+          </form>
+          {% endif %}
+        </td>
+      </tr>
+    {% empty %}<tr><td colspan="11">No payslips for this month yet.</td></tr>{% endfor %}
+    </tbody>
+    <tfoot><tr><th colspan="8">Total net pay</th><th>{{ net_total }}</th><th colspan="2"></th></tr></tfoot>
+  </table>
+</div>
+{% endblock %}

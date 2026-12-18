@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+{% block title %}Notifications{% endblock %}
+{% block content %}
+<h1>Notifications</h1>
+{% if unread_notifications %}
+<form method="post" action="{% url 'communication:mark_all_read' %}">
+  {% csrf_token %}<button class="btn" type="submit">Mark all as read</button>
+</form>
+{% endif %}
+{% for n in page %}
+<div class="card glass">
+  <strong>{{ n.title }}</strong>
+  {% if not n.read_at %}<span class="badge">New</span>{% endif %}
+  <span class="muted small">{{ n.created_at|date:"d M Y H:i" }}</span>
+  <p>{{ n.body|linebreaksbr }}</p>
+  {% if not n.read_at %}
+  <form method="post" action="{% url 'communication:mark_read' n.pk %}" class="inline">
+    {% csrf_token %}<button class="btn" type="submit">Mark as read</button>
+  </form>
+  {% endif %}
+</div>
+{% empty %}
+<div class="card glass">No notifications.</div>
+{% endfor %}
+<p>
+  {% if page.has_previous %}<a class="btn" href="?page={{ page.previous_page_number }}">Previous</a>{% endif %}
+  Page {{ page.number }} of {{ page.paginator.num_pages }}
+  {% if page.has_next %}<a class="btn" href="?page={{ page.next_page_number }}">Next</a>{% endif %}
+</p>
+{% endblock %}

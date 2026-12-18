@@ -1,0 +1,11 @@
+{% extends "base.html" %}
+{% block title %}Driver token{% endblock %}
+{% block content %}
+<h1>Driver app token: {{ route.name }}</h1>
+<div class="card glass" style="max-width:640px">
+  <p>Copy this token into the driver's app now. <strong>It is shown only once.</strong> Treat it like a password. Older tokens for this driver keep working until revoked in the Admin Panel.</p>
+  <p><code>{{ token }}</code></p>
+  <p class="small muted">The app sends it in the <code>X-Driver-Token</code> header to <code>/transport/api/...</code>.</p>
+  <a class="btn" href="{% url 'transport:route_detail' route.pk %}">Back</a>
+</div>
+{% endblock %}
